@@ -75,7 +75,7 @@ export function KindFilter({ current }: { current: Kind | null }) {
 }
 
 export function PostList({ posts, empty }: { posts: Post[]; empty: string }) {
-  if (!posts.length) return <p className={s.empty}>{empty}</p>;
+  if (!posts.length) return <div className={s.list}><p className={s.empty}>{empty}</p></div>;
   return (
     <ol className={s.list}>
       {posts.map(post => (
