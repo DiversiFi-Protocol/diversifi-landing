@@ -60,7 +60,7 @@ Its `VITE_*` variables were unused leftovers.
 |---|---|---|---|
 | `RPC_URL` | **Secret** | Optional | A private Ethereum mainnet RPC URL (Alchemy, Infura or similar). Used on the server for the reserve figures. Never sent to browsers. It needs a key with **no** allowed-origins limit, because the Worker's requests carry no `Origin` header. Without it, the site falls back to public RPCs, which work but are slower and sometimes fail. |
 | `NEXT_PUBLIC_RPC_URL` | Build variable | Optional | An RPC the **browser** uses to refresh the reserve figures every minute. If you set one, use a key restricted to your domain: it is visible to visitors. The Worker also tries it after `RPC_URL`, but an origin-restricted key rejects those requests because they carry no `Origin` header, so without a server `RPC_URL` each reserve read (at most once a minute per location) spends one rejected call before falling through to the public RPCs; the site still works. It is set on both Workers Builds triggers to the key of the dedicated "DiversiFi Landing Site" Alchemy app, whose allowed origins are diversifi.tech and www.diversifi.tech, and the production version carries it. Without it, browsers use a public RPC. |
-| `NEXT_PUBLIC_SITE_URL` | Build variable | Optional | The canonical address. Defaults to `https://diversifi.tech`. Every other host, such as `*.workers.dev` previews, automatically gets a "noindex" header. |
+| `NEXT_PUBLIC_SITE_URL` | Build variable | Optional | The canonical address. Defaults to `https://diversifi.tech`. The blog's address is derived from it (`https://blog.diversifi.tech`). Every host other than the canonical one, its `www.` form and the blog's, such as `*.workers.dev` previews, automatically gets a "noindex" header. |
 
 Build variables are read by `npm run build`, which bakes them into both the pages and the Worker, so a change needs a new build.
 
@@ -80,11 +80,12 @@ The cutover ran on 2026-11-23: both hostnames moved off the old Pages project `d
 It had been rehearsed on 2026-11-22 on a throwaway host, with no failed requests, and every go-live check passed on the real domain afterwards.
 For a problem in the new site's code, the rollback is to the worker's previous version, which is instant and keeps the domain.
 Moving the domain back to the old site works too, as long as the old Pages project still exists, but costs about a minute of errors, so it is a last resort.
+It also needs both hostnames removed from `routes` in `wrangler.jsonc` on `main` before the next production deploy, which would otherwise attach them to the worker again.
 Detail: the "Cutover runbook", "Rollback" and "Go-live checks" sections of [docs/reference/serving.md](docs/reference/serving.md).
 
 Plain version: diversifi.tech now shows the new site.
 The switch followed a short list of steps that had been practiced first, and all the checks passed afterwards.
-If the new site has a bug, putting back the last good version of the worker is instant; going back to the old site is possible while the old site is kept, but leaves the site down for about a minute.
+If the new site has a bug, putting back the last good version of the worker is instant; going back to the old site is possible while the old site is kept, but leaves the site down for about a minute, and the two addresses must then come out of the worker's settings file so the next update does not take them back.
 
 ## Go-live checklist
 

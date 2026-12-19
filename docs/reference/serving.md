@@ -151,12 +151,14 @@ On 2026-11-23 the same steps were done on the real addresses, right after a fres
 There are two ways back, and the first one is preferred.
 
 - **For a problem in the new site's code:** roll the worker back to its previous version, in the Workers dashboard (`diversifi`, Deployments) or with `npx wrangler rollback`.
-  That is instant and keeps the domain on the worker.
+  That is instant and keeps the custom domains on the worker, so a version from before the blog serves the main site's pages at blog.diversifi.tech, with `X-Robots-Tag: noindex, nofollow` and a `robots.txt` that disallows everything.
   Fixing forward with a new build of `main` also works; pushes currently start no builds, so the production build has to be started by hand (see "Stack" in [HANDOVER.md](../../HANDOVER.md)).
 - **To go back to the old site:**
   1. Detach both hostnames from the worker's custom domains.
   2. Restore the two CNAME records noted in step 1 of the "Cutover runbook" (`diversifi-landing.pages.dev`, proxied).
   3. Re-add both hostnames to the custom domains of the Pages project `diversifi-landing`.
+  4. On `main`, remove `diversifi.tech` and `www.diversifi.tech` from `routes` in `wrangler.jsonc`, keeping `blog.diversifi.tech`, and start no production build until that change is merged.
+     Workers Builds runs `wrangler deploy` without a terminal, and in that mode wrangler attaches every listed domain and replaces its DNS records without asking, so the next production deploy would take both hostnames back from Pages.
 
   The rehearsal measured about 60 s of HTTP 522 errors while Pages re-validated the domain.
   So this is a last resort; fixing forward or rolling back the worker version is preferred.
@@ -164,6 +166,7 @@ There are two ways back, and the first one is preferred.
 
 Plain version: if the new site has a bug, switch the worker back to its last good version, which takes effect at once.
 Moving the domain back to the old site also works while the old site is still kept, but the site is down for about a minute while that happens.
+After that move, the two addresses must come out of the worker's settings file too, or the next update of the new site takes them back.
 
 ## Go-live checks
 

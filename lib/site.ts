@@ -1,6 +1,7 @@
 import { CONTACT_MAIL, DOCS_URL, X_URL } from './coins';
 
-// Canonical origin. Every other host (workers.dev previews, localhost) is kept out of search indexes.
+// Canonical origin. It, its www. form and the blog host derived from it below are the production hosts; every other
+// host (workers.dev previews, localhost) is kept out of search indexes.
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? 'https://diversifi.tech').replace(/\/$/, '');
 const SITE_HOST = new URL(SITE_URL).host;
 // The blog's canonical origin, the site's host with a blog. prefix (https://blog.diversifi.tech). The Worker serves the
