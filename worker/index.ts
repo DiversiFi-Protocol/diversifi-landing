@@ -3,6 +3,7 @@ import { llmsTxt } from '../lib/llms';
 import { encodeSeed, readSeed, SEED_PLACEHOLDER, type ReserveSeed } from '../lib/reserve-seed';
 import { initialViewValues, TOKEN_PATTERN } from '../lib/reserve-view';
 import { robotsTxt } from '../lib/robots';
+import { BLOG_URL, isBlogHost, isSiteHost } from '../lib/site';
 import { addPageHeaders } from './headers';
 
 /*
@@ -11,6 +12,8 @@ import { addPageHeaders } from './headers';
  * - the live reserve figures in the home page, the FAQ and their client-navigation payloads, filled in from one
  *   reserve read per minute (see lib/reserve-view.ts for how the page template and the hydration stay in step);
  * - llms.txt with the live reserve table, rebuilt hourly, and robots.txt for the requesting host;
+ * - the blog: the pages built under /blog served at the root of blog.diversifi.tech, and diversifi.tech/blog/*
+ *   redirected there (docs/reference/blog.md);
  * - the security, Link and noindex headers, the 308 redirect off a trailing slash, and the 404 page.
  */
 
@@ -24,13 +27,20 @@ export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const url = new URL(request.url);
     const path = url.pathname;
+    const host = request.headers.get('host');
 
+    // The blog lives on its own host. Checked before the trailing-slash rule so /blog/<slug>/ takes one redirect, not two.
+    // Preview hosts (workers.dev, localhost) have no blog host, so they serve /blog/* as ordinary pages instead.
+    if (isSiteHost(host) && isBlogPath(path)) {
+      const rest = path.slice('/blog'.length).replace(/\/+$/, '');
+      return new Response(null, { status: 301, statusText: 'Moved Permanently', headers: { Location: `${BLOG_URL}${rest || '/'}${url.search}` } });
+    }
     // Old URLs used trailing slashes (/terms/); one permanent redirect to the canonical form.
     if (path.length > 1 && path.endsWith('/')) {
       return new Response(null, { status: 308, statusText: 'Permanent Redirect', headers: { Location: path.replace(/\/+$/, '') + url.search } });
     }
     if (path === '/robots.txt') {
-      return new Response(robotsTxt(request.headers.get('host')), { statusText: 'OK', headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'public, max-age=3600' } });
+      return new Response(robotsTxt(host), { statusText: 'OK', headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'public, max-age=3600' } });
     }
     if (path === '/llms.txt') {
       const llms = await cached('llms', LLMS_TTL_SECONDS, ctx, async () => {
@@ -42,7 +52,8 @@ export default {
 
     // HEAD reads the file as GET so its headers (cache-control, ETag) are the ones GET would send.
     const isHead = request.method === 'HEAD';
-    const response = await serveFile(isHead ? new Request(request, { method: 'GET' }) : request, env, ctx, path);
+    const filePath = isBlogHost(host) ? blogFilePath(path) : path;
+    const response = await serveFile(isHead ? new Request(request, { method: 'GET' }) : request, env, ctx, filePath);
     const headers = new Headers(response.headers);
     if (response.status === 404) headers.set('cache-control', NOT_FOUND_CACHE);
     addPageHeaders(request, headers);
@@ -50,6 +61,18 @@ export default {
     return new Response(isHead ? null : response.body, { status: response.status, statusText: response.statusText, headers });
   },
 } satisfies ExportedHandler<Env>;
+
+const isBlogPath = (path: string) => path === '/blog' || path.startsWith('/blog/');
+
+/**
+ * Where a blog-host path is in the build: its pages and its feed and sitemap are under /blog (/ → /blog,
+ * /<slug> → /blog/<slug>); every other file (/_next/*, images) is the same one the main site serves.
+ */
+function blogFilePath(path: string): string {
+  if (path === '/') return '/blog';
+  if (path === '/feed.xml' || path === '/sitemap.xml' || !path.slice(1).includes('.')) return `/blog${path}`;
+  return path;
+}
 
 /** A page (`/faq` → faq.html), a client-navigation payload (*.txt) or a plain file, with the live reading filled in. */
 async function serveFile(request: Request, env: Env, ctx: ExecutionContext, path: string): Promise<Response> {
@@ -60,7 +83,10 @@ async function serveFile(request: Request, env: Env, ctx: ExecutionContext, path
   const assetPath = path === '/' ? '/index.html' : isPage ? `${path}.html` : path;
   const asset = await env.ASSETS.fetch(new Request(new URL(assetPath, request.url), request));
   if (asset.status === 404) return notFound(request, env);
-  if (!(isPage || path.endsWith('.txt')) || asset.status !== 200) return asset;
+  if (path === '/blog/feed.xml' && asset.status === 200) return withHeader(asset, 'content-type', 'application/rss+xml; charset=utf-8');
+  // Blog pages keep the assets' revalidating cache headers: a new post changes the index and feed, and a correction must
+  // reach readers, so no shared cache may keep them for the year the pages below get.
+  if (isBlogPath(path) || !(isPage || path.endsWith('.txt')) || asset.status !== 200) return asset;
 
   const body = await asset.text();
   // Pages without live figures (/terms) never change between deploys.
@@ -103,9 +129,12 @@ async function notFound(request: Request, env: Env): Promise<Response> {
 }
 
 function withCache(response: Response, cacheControl: string | null): Response {
-  if (!cacheControl) return response;
+  return cacheControl ? withHeader(response, 'cache-control', cacheControl) : response;
+}
+
+function withHeader(response: Response, name: string, value: string): Response {
   const copy = new Response(response.body, response);
-  copy.headers.set('cache-control', cacheControl);
+  copy.headers.set(name, value);
   return copy;
 }
 

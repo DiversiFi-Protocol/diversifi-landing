@@ -1,0 +1,68 @@
+/* ---------- nav: wordmark plus the blog's name ---------- */
+.brand { display: flex; align-items: center; gap: 16px; }
+.blogLink { display: inline-flex; align-items: center; min-height: 44px; padding-left: 16px; border-left: 1px solid var(--strong); font-family: var(--mono); font-size: 15px; color: var(--dim); text-decoration: none; }
+.blogLink:hover { color: var(--fg); }
+.navButton { white-space: nowrap; }
+
+.body { padding-top: 56px; padding-bottom: 120px; }
+
+/* ---------- index: kind filter and post list ---------- */
+.filter { display: flex; flex-wrap: wrap; gap: 8px; }
+.filter a { min-height: 44px; padding: 0 14px; text-decoration: none; color: var(--dim); }
+.filter a:hover { color: var(--fg); border-color: var(--strong); }
+.filter a[aria-current='page'] { color: var(--bg); background: var(--fg); border-color: var(--fg); }
+
+.list { list-style: none; margin: 0; padding: 0; max-width: 52em; border-top: 1px solid var(--line); }
+.item { display: flex; flex-direction: column; gap: 12px; padding: 32px 0; border-bottom: 1px solid var(--line); }
+.meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; font-family: var(--mono); font-size: 13px; color: var(--dim); }
+.kind, .kindPress { display: inline-flex; align-items: center; height: 26px; padding: 0 8px; border-radius: 4px; border: 1px solid var(--strong); font-size: 12px; letter-spacing: .02em; text-transform: uppercase; }
+.kindPress { border-color: var(--signal); color: var(--signal); }
+.itemTitle { font-weight: 400; font-size: clamp(24px, 2.4vw, 32px); line-height: 1.15; letter-spacing: -0.02em; text-wrap: balance; }
+.itemTitle a { color: var(--fg); text-decoration: none; }
+.itemTitle a:hover { color: var(--signal); }
+.summary { max-width: 68ch; font-size: 17px; line-height: 1.55; color: var(--dim); }
+.empty { font-size: 17px; color: var(--dim); }
+
+/* ---------- post page ---------- */
+.postMeta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; font-family: var(--mono); font-size: 13px; color: var(--dim); }
+.postTitle { max-width: 22em; }
+
+.article { max-width: 40em; display: flex; flex-direction: column; gap: 22px; font-size: 18px; line-height: 1.7; color: var(--fg); overflow-wrap: anywhere; }
+.article p, .article ul, .article ol, .article blockquote, .article pre { margin: 0; }
+.article h2 { margin-top: 24px; font-weight: 400; font-size: clamp(24px, 2.4vw, 30px); line-height: 1.2; letter-spacing: -0.02em; text-wrap: balance; }
+.article h3 { margin-top: 12px; font-weight: 500; font-size: 20px; line-height: 1.3; }
+.article h4 { font-weight: 500; font-size: 18px; line-height: 1.4; }
+.article a { color: var(--signal); text-underline-offset: 3px; }
+.article ul, .article ol { padding-left: 1.4em; display: flex; flex-direction: column; gap: 8px; }
+.article blockquote { padding-left: 20px; border-left: 2px solid var(--strong); color: var(--dim); display: flex; flex-direction: column; gap: 16px; }
+.article code { font-family: var(--mono); font-size: .88em; padding: 1px 5px; border-radius: 4px; background: var(--raised); }
+.article pre { padding: 16px 20px; border: 1px solid var(--line); border-radius: 6px; background: var(--raised); overflow-x: auto; font-size: 15px; line-height: 1.6; }
+.article pre code { padding: 0; background: none; font-size: inherit; }
+.article hr { width: 100%; height: 1px; margin: 8px 0; border: 0; background: var(--line); }
+.article img { display: block; max-width: 100%; height: auto; border-radius: 6px; }
+.article strong { font-weight: 600; }
+
+.endMark { text-align: center; font-family: var(--mono); color: var(--dim); letter-spacing: .2em; }
+
+.contact { max-width: 40em; margin-top: 56px; padding-top: 24px; border-top: 1px solid var(--strong); display: flex; flex-direction: column; gap: 8px; font-size: 17px; line-height: 1.55; }
+.contact a { color: var(--signal); text-underline-offset: 3px; overflow-wrap: anywhere; }
+
+.back { margin-top: 56px; font-family: var(--mono); font-size: 14px; }
+.back a { display: inline-flex; align-items: center; min-height: 44px; color: var(--dim); text-decoration: none; }
+.back a:hover { color: var(--fg); }
+
+@media (max-width: 860px) {
+  .body { padding-top: 40px; }
+  .article { font-size: 17px; }
+}
+
+/* the wordmark, the blog link and the button share one row; below 370 px there is no room for the blog link, and the
+   page's own heading names the blog */
+@media (max-width: 480px) {
+  .brand { gap: 10px; }
+  .blogLink { padding-left: 10px; font-size: 14px; }
+  .navButton { padding: 0 14px; }
+}
+@media (max-width: 369px) {
+  .blogLink { display: none; }
+}

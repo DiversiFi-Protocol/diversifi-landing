@@ -2,8 +2,16 @@ import { CONTACT_MAIL, DOCS_URL, X_URL } from './coins';
 
 // Canonical origin. Every other host (workers.dev previews, localhost) is kept out of search indexes.
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? 'https://diversifi.tech').replace(/\/$/, '');
-const PROD_HOSTS = new Set([new URL(SITE_URL).host, 'www.' + new URL(SITE_URL).host]);
-export const isProdHost = (host: string | null) => !!host && PROD_HOSTS.has(host.toLowerCase());
+const SITE_HOST = new URL(SITE_URL).host;
+// The blog's canonical origin, the site's host with a blog. prefix (https://blog.diversifi.tech). The Worker serves the
+// pages built under /blog at its root (worker/index.ts).
+export const BLOG_URL = `${new URL(SITE_URL).protocol}//blog.${SITE_HOST}`;
+const BLOG_HOST = new URL(BLOG_URL).host;
+const lower = (host: string | null) => host?.toLowerCase() ?? '';
+/** The main site's own hosts, the canonical one and its www. form. */
+export const isSiteHost = (host: string | null) => lower(host) === SITE_HOST || lower(host) === 'www.' + SITE_HOST;
+export const isBlogHost = (host: string | null) => lower(host) === BLOG_HOST;
+export const isProdHost = (host: string | null) => isSiteHost(host) || isBlogHost(host);
 
 export const SITE_NAME = 'DiversiFi';
 export const SITE_DESC = 'DFiUSD is a USD stablecoin backed 1:1 by a diversified basket of USDC, USDT, DAI, USDS, GHO, FDUSD and frxUSD on Ethereum, with reserves verifiable on-chain.';
