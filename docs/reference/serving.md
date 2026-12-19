@@ -63,6 +63,7 @@ Plain version: the pages are built with blanks where the numbers go, the Worker 
 | The `llms.txt` body | 3600 seconds | One build from the cached reading |
 
 A failed read is cached for the same 60 seconds, so a failing RPC is retried once a minute rather than on every request.
+A deploy clears neither value, since the Cache API keys do not change between versions, so after a deploy that changes `llms.txt` the previous text is served until its hour runs out (seen after the blog's deploy on 2026-12-19).
 The Cache API does nothing on `*.workers.dev`, so preview deploys there cache per isolate only.
 Measured locally on 2026-11-21 with `wrangler dev`: 2,280 page requests over 125 seconds caused two reserve reads (four RPC requests).
 

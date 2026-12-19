@@ -44,9 +44,13 @@ Preview URLs on workers.dev are on, so each of those versions gets its own addre
 Pushes to this repo currently start no builds.
 The Cloudflare GitHub app does not seem to receive push events for the repo since it was renamed from `diversifi` to `diversifi-landing`.
 Until that is fixed, a build runs only when someone starts it by hand on its trigger, in the Cloudflare dashboard or through the API; merging to `main` deploys nothing by itself.
+In the dashboard: Workers & Pages, `diversifi`, Deployments, the "More options" menu on the newest version built from `main`, then "Retry build".
+A build started by hand records only its branch, not a commit, so retrying it builds the newest commit of `main` on the "Deploy default branch" trigger, with that trigger's build variables; this is how the production build of 2026-12-19 was started.
+Through the API, the Builds API needs a user-owned API token with the "Workers Builds Configuration" Edit permission; the sign-in that `wrangler login` creates cannot reach it.
 Plain version: Cloudflare is supposed to rebuild the site whenever code is pushed, but right now it does not notice the pushes, so every build has to be started by hand.
+To start one, press "Retry build" on the newest build of `main` in the Cloudflare dashboard; it builds whatever `main` holds at that moment.
 
-The worker serves https://diversifi.tech and https://www.diversifi.tech since the cutover on 2026-11-23 (see "Cutover and rollback"), and https://blog.diversifi.tech once the first production deploy with the blog attaches it (see the "Go-live checklist").
+The worker serves https://diversifi.tech and https://www.diversifi.tech since the cutover on 2026-11-23 (see "Cutover and rollback"), and https://blog.diversifi.tech since the production deploy of 2026-12-19, which attached it (see the "Go-live checklist").
 It also answers at https://diversifi.bravo-labs-admin.workers.dev, which is not indexed by search engines, because it is not the production host.
 
 ## Settings to set in your Cloudflare account
@@ -70,7 +74,7 @@ Defined in `wrangler.jsonc`:
 
 - **Worker name:** `diversifi`. If you rename it, change `name` to the same new name.
 - **Static assets:** the `out/` folder that `npm run build` writes, bound to the Worker as `ASSETS`. Nothing to create in the dashboard.
-- **Custom domains:** `diversifi.tech` and `www.diversifi.tech`, attached by hand at the cutover on 2026-11-23 (see "Cutover and rollback"), and `blog.diversifi.tech`.
+- **Custom domains:** `diversifi.tech` and `www.diversifi.tech`, attached by hand at the cutover on 2026-11-23 (see "Cutover and rollback"), and `blog.diversifi.tech`, attached by the production deploy of 2026-12-19.
   `wrangler deploy` treats this list as the worker's whole set, so every custom domain must stay listed; the workers.dev address and preview URLs are kept on with `workers_dev` and `preview_urls`.
   Detail: "Custom domain" in [docs/reference/blog.md](docs/reference/blog.md).
 
@@ -121,8 +125,9 @@ If the new site has a bug, putting back the last good version of the worker is i
     It showed "pending" on 2026-11-22.
   - Domain auto-renew is on.
     The registration runs to 2027-05-01, and the domain is transfer-locked.
-- [ ] blog.diversifi.tech attached to the worker by the first production deploy after the blog merges (or by hand in the dashboard if the Workers Builds token may not create its DNS record), and every one of the blog go-live checks in "Custom domain" in [docs/reference/blog.md](docs/reference/blog.md) passes.
-- [ ] Google Search Console and Bing Webmaster Tools verified; sitemap submitted (and the blog's sitemap, https://blog.diversifi.tech/sitemap.xml, once the blog is live)
+- [x] blog.diversifi.tech attached to the worker by the first production deploy after the blog merged, and every one of the blog go-live checks in "Custom domain" in [docs/reference/blog.md](docs/reference/blog.md) passes (2026-12-19).
+  The deploy created the host's DNS record itself, so nothing was attached by hand, and the main site's go-live checks still passed afterwards.
+- [ ] Google Search Console and Bing Webmaster Tools verified; sitemaps submitted: https://diversifi.tech/sitemap.xml and, for the blog, https://blog.diversifi.tech/sitemap.xml
 - [ ] Re-run https://isitagentready.com and PageSpeed Insights on the real domain
 - [ ] Ask the previous developer, GitHub user DLTA9, to delete the `diversifi` worker in their own Cloudflare account.
   Their old builds came from it.
