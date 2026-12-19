@@ -55,8 +55,6 @@ export function getPosts(): Post[] {
   return loaded;
 }
 
-export const postsOfKind = (kind: Kind) => getPosts().filter(post => post.kind === kind);
-
 function loadPosts(): Post[] {
   const dir = contentDir();
   const relative = (file: string) => path.relative(process.cwd(), path.join(dir, file));
