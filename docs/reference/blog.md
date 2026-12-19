@@ -143,9 +143,9 @@ Blog pages and the feed keep the assets' revalidating cache headers (`public, ma
 Listing routes would also turn the workers.dev address and preview URLs off, so `workers_dev` and `preview_urls` are set to `true`.
 Because of the routes, `wrangler dev` would rewrite every local request's host to `diversifi.tech`; `npm run preview` and the end-to-end test pass `--infer-origin-from-routes=false` so each request keeps its own `Host` header.
 
-The first production deploy after this config merges attaches blog.diversifi.tech and creates its DNS record.
-Workers Builds runs wrangler without a terminal, so wrangler does not ask before it replaces an existing DNS record for a listed domain; before that deploy, make sure blog.diversifi.tech has no DNS record that must be kept.
-If the Workers Builds token may not create the record, that deploy still publishes the new worker version and fails at the domain step; then attach it by hand in the Cloudflare dashboard (Workers & Pages, `diversifi`, Settings, Domains & Routes, Add, Custom domain, `blog.diversifi.tech`).
+The production deploy of 2026-12-19, the first after this config merged, attached blog.diversifi.tech and created its DNS record.
+The name had no DNS record of any kind before, so nothing was replaced, and the Workers Builds token was allowed to create the record, so nothing was attached by hand.
+Workers Builds runs wrangler without a terminal, so wrangler does not ask before it replaces an existing DNS record for a listed domain; before a new custom domain is added to `routes`, make sure its name has no DNS record that must be kept.
 
 Blog go-live checks, on the real hosts:
 
@@ -158,6 +158,19 @@ Blog go-live checks, on the real hosts:
 | `https://diversifi.tech/`, `/faq`, `/terms` | Still 200, as in "Go-live checks" in [serving.md](serving.md) |
 | `https://diversifi.bravo-labs-admin.workers.dev/` | Still answers, with `X-Robots-Tag` |
 | The certificate for blog.diversifi.tech | Valid, issued for the host |
+
+The run on 2026-12-19:
+
+- The production build of `main` at `24b329e` ran on the "Deploy default branch" trigger, started by hand (see "Stack" in [HANDOVER.md](../../HANDOVER.md)), and its `wrangler deploy` listed workers.dev and all three custom domains.
+- Every check above passed within three minutes of the deploy.
+  For the first minute, one resolver still answered "no such name" for blog.diversifi.tech from before the record existed.
+- The certificate served for blog.diversifi.tech is the zone's Google Trust Services certificate for `diversifi.tech` and `*.diversifi.tech`.
+- Every one of the "Go-live checks" in [serving.md](serving.md) still passed on https://diversifi.tech.
+  Read through the version preview addresses of the old and the new version, the main site's pages, `robots.txt`, `sitemap.xml`, 404 page and files had the same status, headers and text, apart from the live figures.
+- `llms.txt` on the real hosts kept its text from before the deploy, without the blog links, until its cached copy ran out up to an hour later (see "Edge cache" in [serving.md](serving.md)); the new version's own preview address served the blog links at once.
+
+Plain version: on 2026-12-19 the site was rebuilt from `main` and the blog address was switched on.
+Every blog check passed a few minutes later, and the main site answered exactly as it did before.
 
 ## End-to-end test
 
