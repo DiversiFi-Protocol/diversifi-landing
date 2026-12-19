@@ -7,7 +7,8 @@ Decided in: [2026-11-21-drop-opennext.md](../decisions/2026-11-21-drop-opennext.
 
 ## Build
 
-`npm run build` runs `next build` with `output: 'export'` (`next.config.ts`), which writes the whole site as files to `out/`: one `.html` file per page (`index.html`, `faq.html`, `terms.html`, `404.html`), the client-navigation payloads (`*.txt`), `sitemap.xml`, the files from `public/` and the `_next/static/` assets.
+`npm run build` runs `next build` with `output: 'export'` (`next.config.ts`), which writes the whole site as files to `out/`: one `.html` file per page (`index.html`, `faq.html`, `terms.html`, `404.html`, and the blog's `blog.html` and `blog/*.html`), the client-navigation payloads (`*.txt`), `sitemap.xml`, the blog's `blog/feed.xml` and `blog/sitemap.xml`, the files from `public/` and the `_next/static/` assets.
+The blog's pages come from the Markdown posts in `content/blog/` (see [blog.md](blog.md)).
 It then runs `scripts/write-worker-build-env.mjs` (see "Build-time settings").
 `wrangler` bundles `worker/index.ts` and uploads it together with `out/` as Workers Static Assets (`wrangler.jsonc`).
 No page reads the chain during the build; the pages hold a template instead (see "Live figures").
@@ -20,13 +21,16 @@ The Worker runs first for every request (`run_worker_first`), with the assets' o
 
 | Request | Response |
 |---|---|
+| `/blog` or `/blog/*` on diversifi.tech or www.diversifi.tech | 301 to the same path on blog.diversifi.tech (see "How the Worker serves the blog host" in [blog.md](blog.md)) |
 | Any path ending in `/` except `/` | 308 to the same path without the trailing slash, query kept (`/terms/` → `/terms`) |
-| `/robots.txt` | Built per request from the `Host` header by `lib/robots.ts`: preview hosts get `Disallow: /` |
+| `/robots.txt` | Built per request from the `Host` header by `lib/robots.ts`: preview hosts get `Disallow: /`, and the blog host names the blog's sitemap |
 | `/llms.txt` | Built by `lib/llms.ts` from the cached reading, rebuilt at most hourly; without a reading it carries the static facts and no reserve table |
 | A path without a dot (`/`, `/faq`, `/terms`) | That page's `.html` file, with the live figures filled in when it has any |
 | `*.txt` client-navigation payloads | The file, with the live reading filled in when it has one |
 | Any `*.html` path, `/404`, `/_not-found`, or a missing file | `404.html` with status 404 |
 | Everything else | The file from `out/` as Workers Static Assets serves it |
+
+On blog.diversifi.tech, the Worker first maps the path to the blog's files under `/blog` (`blogFilePath`), then applies the rows above; the mapping is in "How the Worker serves the blog host" in [blog.md](blog.md).
 
 A `HEAD` request for a file or page is answered as the matching `GET` (same status and headers, including the filled page's cache headers) with no body.
 
@@ -78,8 +82,8 @@ So the Worker always sees the values the pages were built with, and a runtime va
 `worker/headers.ts` adds, to every page-like path (not under `/_next/` or `/api/`, and not ending in `.png`, `.svg`, `.ico`, `.woff2`, `.txt`, `.xml` or `.pdf`, the old middleware's matcher):
 
 - the content security policy (own scripts, Cloudflare Web Analytics, the listed RPCs; `upgrade-insecure-requests`), `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy`, `Cross-Origin-Opener-Policy: same-origin` and HSTS (two years, subdomains);
-- `Link` headers to the sitemap and `llms.txt`;
-- `X-Robots-Tag: noindex, nofollow` unless `X-Forwarded-Host`, or else `Host`, is the canonical host or its `www.` form (`isProdHost` in `lib/site.ts`).
+- `Link` headers to the sitemap and `llms.txt`, on the blog host to the blog's sitemap and `https://blog.diversifi.tech/llms.txt`;
+- `X-Robots-Tag: noindex, nofollow` unless `X-Forwarded-Host`, or else `Host`, is the canonical host, its `www.` form or its `blog.` form (`isProdHost` in `lib/site.ts`).
 
 Cache headers, matching what OpenNext sent:
 
@@ -87,6 +91,7 @@ Cache headers, matching what OpenNext sent:
 |---|---|
 | `/` and `/faq` (and their payloads) | `s-maxage=<seconds left on the cached reading>, stale-while-revalidate=2592000` |
 | `/terms` | `s-maxage=31536000, stale-while-revalidate=2592000` |
+| Blog pages, the feed and the blog's sitemap | as Workers Static Assets sends them (below), so a new post or a correction is seen at once |
 | `/llms.txt` | `s-maxage=<seconds left on the cached body>, stale-while-revalidate=2592000` |
 | `/robots.txt` | `public, max-age=3600` |
 | Any 404 | `private, no-cache, no-store, max-age=0, must-revalidate` |
@@ -95,11 +100,14 @@ Cache headers, matching what OpenNext sent:
 ## Local preview
 
 `npm run preview` builds and serves the site with `wrangler dev`, the real `workerd` runtime, with secrets from `.dev.vars`.
+It passes `--infer-origin-from-routes=false`: with custom domains listed in `wrangler.jsonc`, `wrangler dev` would otherwise rewrite every request's host to `diversifi.tech`, so `localhost` would be treated as the production host.
+`npm run test:e2e` runs the blog's end-to-end test (see "End-to-end test" in [blog.md](blog.md)).
 `npm run dev` runs `next dev` for editing: the pages read the chain on the server there (`pageSeed`), but nothing from the Worker runs, so there are no security headers, no `robots.txt` and no `llms.txt`.
 
 ## Cutover runbook
 
 This runbook was run on 2026-11-23, and since then diversifi.tech and www.diversifi.tech are served by the `diversifi` worker as Worker custom domains.
+They were attached by hand; since the blog was added they are also listed in `wrangler.jsonc` with blog.diversifi.tech (see "Custom domain" in [blog.md](blog.md)).
 Before that, they were served by the old Cloudflare Pages project `diversifi-landing`.
 The runbook stays here as the record of how the switch was made, and the "Rollback" below undoes it.
 The worker also answers at https://diversifi.bravo-labs-admin.workers.dev, which sends `X-Robots-Tag: noindex, nofollow` because it is not the production host (see "Headers").
@@ -143,12 +151,14 @@ On 2026-11-23 the same steps were done on the real addresses, right after a fres
 There are two ways back, and the first one is preferred.
 
 - **For a problem in the new site's code:** roll the worker back to its previous version, in the Workers dashboard (`diversifi`, Deployments) or with `npx wrangler rollback`.
-  That is instant and keeps the domain on the worker.
+  That is instant and keeps the custom domains on the worker, so a version from before the blog serves the main site's pages at blog.diversifi.tech, with `X-Robots-Tag: noindex, nofollow` and a `robots.txt` that disallows everything.
   Fixing forward with a new build of `main` also works; pushes currently start no builds, so the production build has to be started by hand (see "Stack" in [HANDOVER.md](../../HANDOVER.md)).
 - **To go back to the old site:**
   1. Detach both hostnames from the worker's custom domains.
   2. Restore the two CNAME records noted in step 1 of the "Cutover runbook" (`diversifi-landing.pages.dev`, proxied).
   3. Re-add both hostnames to the custom domains of the Pages project `diversifi-landing`.
+  4. On `main`, remove `diversifi.tech` and `www.diversifi.tech` from `routes` in `wrangler.jsonc`, keeping `blog.diversifi.tech`, and start no production build until that change is merged.
+     Workers Builds runs `wrangler deploy` without a terminal, and in that mode wrangler attaches every listed domain and replaces its DNS records without asking, so the next production deploy would take both hostnames back from Pages.
 
   The rehearsal measured about 60 s of HTTP 522 errors while Pages re-validated the domain.
   So this is a last resort; fixing forward or rolling back the worker version is preferred.
@@ -156,6 +166,7 @@ There are two ways back, and the first one is preferred.
 
 Plain version: if the new site has a bug, switch the worker back to its last good version, which takes effect at once.
 Moving the domain back to the old site also works while the old site is still kept, but the site is down for about a minute while that happens.
+After that move, the two addresses must come out of the worker's settings file too, or the next update of the new site takes them back.
 
 ## Go-live checks
 

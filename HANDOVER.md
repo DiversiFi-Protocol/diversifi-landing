@@ -1,6 +1,6 @@
 # diversifi.tech: handover
 
-The marketing site for DFiUSD: home page, `/faq`, `/terms`, the whitepaper and audit PDFs, and the search and AI files. It has **no wallet connection, no transaction code and no email sign-up**. Every "open app" and "get DFiUSD" button links to the app at **https://app.diversifi.tech**, which runs from the `v1-interface` repo.
+The marketing site for DFiUSD: home page, `/faq`, `/terms`, the whitepaper and audit PDFs, the search and AI files, and the blog at **https://blog.diversifi.tech**, which holds the canonical copy of each press release. It has **no wallet connection, no transaction code and no email sign-up**. Every "open app" and "get DFiUSD" button links to the app at **https://app.diversifi.tech**, which runs from the `v1-interface` repo.
 
 The site only *reads* public data: the live reserve figures come from the ReserveManagerV1 contract (`0x8978F3A0227453Dd0821bC8A85e4bEF96DAF8327`) through an Ethereum RPC.
 
@@ -12,6 +12,10 @@ The site only *reads* public data: the live reserve figures come from the Reserv
   OpenNext was removed on 2026-11-21, and with it the need for R2.
   Decided in: [docs/decisions/2026-11-21-drop-opennext.md](docs/decisions/2026-11-21-drop-opennext.md).
   Detail: [docs/reference/serving.md](docs/reference/serving.md).
+- The **blog**: Markdown posts in `content/blog/`, built into the same static export under `/blog` and served by the same Worker at the root of blog.diversifi.tech, with an RSS feed and its own sitemap; `diversifi.tech/blog` redirects there.
+  Posts are rendered by the site's own restricted Markdown renderer, and a post with a problem stops the build.
+  Decided in: [docs/decisions/2026-12-19-blog-in-the-site.md](docs/decisions/2026-12-19-blog-in-the-site.md) and [docs/decisions/2026-12-19-blog-markdown-subset.md](docs/decisions/2026-12-19-blog-markdown-subset.md).
+  Detail: [docs/reference/blog.md](docs/reference/blog.md).
 - `viem` for the read-only contract calls
 - Every dependency is pinned to an exact version.
   The audit of each one, the `overrides` that fix security alerts in transitive packages, and the fork decisions are in [docs/reference/dependencies.md](docs/reference/dependencies.md).
@@ -23,6 +27,7 @@ The site only *reads* public data: the live reserve figures come from the Reserv
 | Production build | `npm run build` |
 | Deploy | `npm run deploy` (builds, then `wrangler deploy`) |
 | Type check | `npm run typecheck` |
+| Blog end-to-end test | `npm run test:e2e` (under a minute; builds the site with test posts and reads it through the Worker) |
 
 **Cloudflare Workers Builds** is connected to this repo (since 2026-11-22), on the Bravo Labs Admin Cloudflare account (`8a77f361840c0e6dda6cae6a3002514c`).
 The `diversifi` worker has two triggers, which mirror what the old Cloudflare Pages project did: a production deploy for `main`, and a preview deploy with its own URL for every other branch.
@@ -41,7 +46,7 @@ The Cloudflare GitHub app does not seem to receive push events for the repo sinc
 Until that is fixed, a build runs only when someone starts it by hand on its trigger, in the Cloudflare dashboard or through the API; merging to `main` deploys nothing by itself.
 Plain version: Cloudflare is supposed to rebuild the site whenever code is pushed, but right now it does not notice the pushes, so every build has to be started by hand.
 
-The worker serves https://diversifi.tech and https://www.diversifi.tech since the cutover on 2026-11-23 (see "Cutover and rollback").
+The worker serves https://diversifi.tech and https://www.diversifi.tech since the cutover on 2026-11-23 (see "Cutover and rollback"), and https://blog.diversifi.tech once the first production deploy with the blog attaches it (see the "Go-live checklist").
 It also answers at https://diversifi.bravo-labs-admin.workers.dev, which is not indexed by search engines, because it is not the production host.
 
 ## Settings to set in your Cloudflare account
@@ -55,7 +60,7 @@ Its `VITE_*` variables were unused leftovers.
 |---|---|---|---|
 | `RPC_URL` | **Secret** | Optional | A private Ethereum mainnet RPC URL (Alchemy, Infura or similar). Used on the server for the reserve figures. Never sent to browsers. It needs a key with **no** allowed-origins limit, because the Worker's requests carry no `Origin` header. Without it, the site falls back to public RPCs, which work but are slower and sometimes fail. |
 | `NEXT_PUBLIC_RPC_URL` | Build variable | Optional | An RPC the **browser** uses to refresh the reserve figures every minute. If you set one, use a key restricted to your domain: it is visible to visitors. The Worker also tries it after `RPC_URL`, but an origin-restricted key rejects those requests because they carry no `Origin` header, so without a server `RPC_URL` each reserve read (at most once a minute per location) spends one rejected call before falling through to the public RPCs; the site still works. It is set on both Workers Builds triggers to the key of the dedicated "DiversiFi Landing Site" Alchemy app, whose allowed origins are diversifi.tech and www.diversifi.tech, and the production version carries it. Without it, browsers use a public RPC. |
-| `NEXT_PUBLIC_SITE_URL` | Build variable | Optional | The canonical address. Defaults to `https://diversifi.tech`. Every other host, such as `*.workers.dev` previews, automatically gets a "noindex" header. |
+| `NEXT_PUBLIC_SITE_URL` | Build variable | Optional | The canonical address. Defaults to `https://diversifi.tech`. The blog's address is derived from it (`https://blog.diversifi.tech`). Every host other than the canonical one, its `www.` form and the blog's, such as `*.workers.dev` previews, automatically gets a "noindex" header. |
 
 Build variables are read by `npm run build`, which bakes them into both the pages and the Worker, so a change needs a new build.
 
@@ -65,10 +70,9 @@ Defined in `wrangler.jsonc`:
 
 - **Worker name:** `diversifi`. If you rename it, change `name` to the same new name.
 - **Static assets:** the `out/` folder that `npm run build` writes, bound to the Worker as `ASSETS`. Nothing to create in the dashboard.
-
-Set in the Cloudflare account, not in `wrangler.jsonc`:
-
-- **Custom domains:** `diversifi.tech` and `www.diversifi.tech`, attached to the worker at the cutover on 2026-11-23 (see "Cutover and rollback").
+- **Custom domains:** `diversifi.tech` and `www.diversifi.tech`, attached by hand at the cutover on 2026-11-23 (see "Cutover and rollback"), and `blog.diversifi.tech`.
+  `wrangler deploy` treats this list as the worker's whole set, so every custom domain must stay listed; the workers.dev address and preview URLs are kept on with `workers_dev` and `preview_urls`.
+  Detail: "Custom domain" in [docs/reference/blog.md](docs/reference/blog.md).
 
 ## Cutover and rollback
 
@@ -76,11 +80,12 @@ The cutover ran on 2026-11-23: both hostnames moved off the old Pages project `d
 It had been rehearsed on 2026-11-22 on a throwaway host, with no failed requests, and every go-live check passed on the real domain afterwards.
 For a problem in the new site's code, the rollback is to the worker's previous version, which is instant and keeps the domain.
 Moving the domain back to the old site works too, as long as the old Pages project still exists, but costs about a minute of errors, so it is a last resort.
+It also needs both hostnames removed from `routes` in `wrangler.jsonc` on `main` before the next production deploy, which would otherwise attach them to the worker again.
 Detail: the "Cutover runbook", "Rollback" and "Go-live checks" sections of [docs/reference/serving.md](docs/reference/serving.md).
 
 Plain version: diversifi.tech now shows the new site.
 The switch followed a short list of steps that had been practiced first, and all the checks passed afterwards.
-If the new site has a bug, putting back the last good version of the worker is instant; going back to the old site is possible while the old site is kept, but leaves the site down for about a minute.
+If the new site has a bug, putting back the last good version of the worker is instant; going back to the old site is possible while the old site is kept, but leaves the site down for about a minute, and the two addresses must then come out of the worker's settings file so the next update does not take them back.
 
 ## Go-live checklist
 
@@ -116,7 +121,8 @@ If the new site has a bug, putting back the last good version of the worker is i
     It showed "pending" on 2026-11-22.
   - Domain auto-renew is on.
     The registration runs to 2027-05-01, and the domain is transfer-locked.
-- [ ] Google Search Console and Bing Webmaster Tools verified; sitemap submitted
+- [ ] blog.diversifi.tech attached to the worker by the first production deploy after the blog merges (or by hand in the dashboard if the Workers Builds token may not create its DNS record), and every one of the blog go-live checks in "Custom domain" in [docs/reference/blog.md](docs/reference/blog.md) passes.
+- [ ] Google Search Console and Bing Webmaster Tools verified; sitemap submitted (and the blog's sitemap, https://blog.diversifi.tech/sitemap.xml, once the blog is live)
 - [ ] Re-run https://isitagentready.com and PageSpeed Insights on the real domain
 - [ ] Ask the previous developer, GitHub user DLTA9, to delete the `diversifi` worker in their own Cloudflare account.
   Their old builds came from it.

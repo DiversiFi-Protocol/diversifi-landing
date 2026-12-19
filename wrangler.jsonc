@@ -11,5 +11,17 @@
   // itself, so it can add headers and fill in the live figures; html_handling and not_found_handling are off because
   // the Worker maps clean paths to .html files and serves the 404 page.
   "assets": { "directory": "out", "binding": "ASSETS", "run_worker_first": true, "html_handling": "none", "not_found_handling": "none" },
-  "observability": { "enabled": true }
+  "observability": { "enabled": true },
+  // The worker's whole set of custom domains: `wrangler deploy` replaces the set it finds with this list, so a domain
+  // left out here can be detached at the next deploy. diversifi.tech and www.diversifi.tech were attached by hand at the
+  // cutover; blog.diversifi.tech serves the blog (docs/reference/blog.md). Each custom domain creates its own DNS record.
+  "routes": [
+    { "pattern": "diversifi.tech", "custom_domain": true },
+    { "pattern": "www.diversifi.tech", "custom_domain": true },
+    { "pattern": "blog.diversifi.tech", "custom_domain": true }
+  ],
+  // With routes listed, wrangler turns the workers.dev address and preview URLs off unless they are set; the preview
+  // builds and checks use both, so they stay on.
+  "workers_dev": true,
+  "preview_urls": true
 }

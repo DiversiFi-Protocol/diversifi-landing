@@ -1,4 +1,4 @@
-import { isProdHost, SITE_URL } from '../lib/site';
+import { BLOG_URL, isBlogHost, isProdHost, SITE_URL } from '../lib/site';
 
 // Content Security Policy: the browser only runs our own scripts (plus Cloudflare Web Analytics) and only talks to the
 // Ethereum connections listed here (for the live reserve figures). Anything else, e.g. an injected third-party script or
@@ -41,6 +41,7 @@ export function addPageHeaders(request: Request, headers: Headers) {
   if (!PAGE_PATH.test(new URL(request.url).pathname)) return;
   const host = request.headers.get('x-forwarded-host') ?? request.headers.get('host');
   if (!isProdHost(host)) headers.set('X-Robots-Tag', 'noindex, nofollow');
-  headers.set('Link', `<${SITE_URL}/sitemap.xml>; rel="sitemap"; type="application/xml", <${SITE_URL}/llms.txt>; rel="describedby"; type="text/plain"`);
+  const origin = isBlogHost(host) ? BLOG_URL : SITE_URL;
+  headers.set('Link', `<${origin}/sitemap.xml>; rel="sitemap"; type="application/xml", <${origin}/llms.txt>; rel="describedby"; type="text/plain"`);
   for (const [name, value] of Object.entries(SECURITY_HEADERS)) headers.set(name, value);
 }
