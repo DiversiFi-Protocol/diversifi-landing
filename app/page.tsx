@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { Crops, DfiChip, Mark, MiniBar, Ruler, Wordmark } from '@/components/brand';
-import { IssuerExplainer, MarketMorph, RedeemDots, ReservePanel, ReserveSection, ContractRow } from '@/components/home';
+import { IssuerExplainer, MarketMorph, ReservePanel, ReserveSection, ContractRow } from '@/components/home';
 import { ReserveProvider } from '@/components/ReserveProvider';
 import { APP_URL, AUDIT_URL, COINGECKO_URL, COINS, CONTACT_MAIL, DEPLOY_TX, DOCS_URL, ETHERSCAN, RM_ADDR, rmUrl, TERMS_URL, TOKEN_ADDR, tokenUrl, UNISWAP_URL, WHITEPAPER_URL, X_URL } from '@/lib/coins';
 import { SITE_DESC, SITE_URL } from '@/lib/site';
@@ -101,8 +101,15 @@ export default async function Home() {
             </article>
             <article className={s.card}>
               <div className={s.cardHead}><span className={s.num}>02</span><h3 className="h3">redeem</h3></div>
-              <div aria-hidden="true" className={s.dia}><RedeemDots /></div>
-              <p className="dim pretty">Burn DFiUSD and receive the reserve&apos;s current mix of every coin in the basket, less any redeem fee.</p>
+              <div aria-hidden="true" className={s.dia}>
+                <div className={s.diaHead}><span className="label-sm">RECEIVE EVERY BASKET COIN</span></div>
+                <div className={s.diaRow}>
+                  <DfiChip />
+                  <span className="mono dim">→</span>
+                  <span className="chip">{COINS.map(c => <i key={c.t} className="sw" style={{ background: c.color }} />)}</span>
+                </div>
+              </div>
+              <p className="dim pretty">Burn DFiUSD and receive the reserve’s current mix of every coin in the basket, less any redeem fee.</p>
             </article>
             <article className={`${s.card} ${s.cardDashed}`}>
               <div className={s.cardHead} style={{ justifyContent: 'space-between', flexWrap: 'wrap' }}>

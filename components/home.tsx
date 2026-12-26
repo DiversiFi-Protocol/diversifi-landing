@@ -148,42 +148,6 @@ export function ReservePanel() {
   );
 }
 
-/* ---------- 03 redeem diagram: cycles through the basket coins ---------- */
-function useCoinCycle() {
-  const [idx, setIdx] = useState(0);
-  useEffect(() => {
-    if (reduced()) return;
-    const iv = window.setInterval(() => setIdx(i => (i + 1) % 7), 1800);
-    return () => clearInterval(iv);
-  }, []);
-  const c = COINS[idx];
-  return { idx, coin: c };
-}
-
-export function RedeemDots() {
-  const { idx, coin } = useCoinCycle();
-  return (
-    <>
-      <div className={s.diaHead}>
-        <span className="label-sm">RECEIVE BASKET COINS</span>
-        <span style={{ display: 'flex', gap: 3 }}>{COINS.map((k, i) => <i key={k.t} className={s.coinDot} style={{ background: k.color, opacity: i === idx ? 1 : 0.28 }} />)}</span>
-      </div>
-      <div className={s.diaRow}>
-        <DfiChipInline />
-        <span className="mono dim">→</span>
-        <span className="chip" style={{ minWidth: 96 }}><i className="sw" style={{ background: coin.color, transition: 'background-color 400ms' }} />{coin.t}</span>
-      </div>
-    </>
-  );
-}
-function DfiChipInline() {
-  return (
-    <span className="chip" style={{ fontWeight: 600 }}>
-      <svg viewBox="0 0 100 100" width={16} height={16} aria-hidden="true"><circle cx={50} cy={50} r={50} fill="#BFEFFF" /><circle cx={50} cy={50} r={30} fill="none" stroke="#0D0E10" strokeWidth={12} /><circle cx={50} cy={50} r={9} fill="#0D0E10" /></svg>DFiUSD
-    </span>
-  );
-}
-
 /* ---------- 04 the reserve ---------- */
 export function ReserveSection() {
   const { reading, mode, refresh, ageMin, template } = useReserve();
