@@ -83,7 +83,7 @@ export default function Terms() {
               <span className="label">CONTENTS</span>
               <ol>
                 {terms.sections.map(sec => (
-                  <li key={sec.n}><a href={`#${slug(sec)}`}><span className={s.num}>{sec.n?.padStart(2, '0')}</span>{sec.title}</a></li>
+                  <li key={slug(sec)}><a href={`#${slug(sec)}`}><span className={s.num}>{sec.n?.padStart(2, '0')}</span>{sec.title}</a></li>
                 ))}
               </ol>
             </nav>
@@ -91,7 +91,7 @@ export default function Terms() {
 
           <article className={s.text}>
             {terms.sections.map(sec => (
-              <section key={sec.n} id={slug(sec)} aria-labelledby={`${slug(sec)}-h`} className={s.sec}>
+              <section key={slug(sec)} id={slug(sec)} aria-labelledby={`${slug(sec)}-h`} className={s.sec}>
                 <h2 id={`${slug(sec)}-h`} className={s.h}>{sec.n && <span className={s.num}>{sec.n.padStart(2, '0')}</span>}{sec.title}</h2>
                 <Blocks blocks={sec.blocks} />
               </section>
