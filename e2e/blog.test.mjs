@@ -1,54 +1,17 @@
 // End-to-end test of the blog at blog.diversifi.tech (docs/reference/blog.md): real builds of the site, then the built
-// site served by the real Worker under `wrangler dev`, read the way a browser or feed reader reads it.
+// site served by the real Worker under `wrangler dev` (served-site.mjs), read the way a browser or feed reader reads it.
 // The production hosts are stood in for by *.localhost names: the site is built with NEXT_PUBLIC_SITE_URL set to
 // http://diversifi.localhost:<port>, so its blog host is blog.diversifi.localhost:<port>, and every request names its
 // host in the Host header. The test ends with a normal `npm run build`, so out/ is left as a real build.
 //
 // Run with `npm run test:e2e`. It builds the site four times and starts wrangler dev, in under a minute.
 
-import { spawn, spawnSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
-import http from 'node:http';
-import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
 import { after, before, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-
-const ROOT = path.resolve(import.meta.dirname, '..');
-const FIXTURES = path.join(ROOT, 'e2e/fixtures');
-
-/** `npm run build` with `settings` added to the environment, and BLOG_CONTENT_DIR and NEXT_PUBLIC_SITE_URL only from them. */
-function build(settings = {}) {
-  const { BLOG_CONTENT_DIR, NEXT_PUBLIC_SITE_URL, ...env } = process.env;
-  const run = spawnSync('npm', ['run', 'build'], { cwd: ROOT, env: { ...env, ...settings }, encoding: 'utf8' });
-  return { status: run.status, output: `${run.stdout}\n${run.stderr}` };
-}
-
-function freePort() {
-  return new Promise((resolve, reject) => {
-    const server = net.createServer();
-    server.once('error', reject);
-    server.listen(0, '127.0.0.1', () => {
-      const { port } = server.address();
-      server.close(() => resolve(port));
-    });
-  });
-}
-
-/** One request to the local server, naming `host` in the Host header as a browser at that address would. */
-function request(port, host, pathname, method = 'GET') {
-  return new Promise((resolve, reject) => {
-    const req = http.request({ host: '127.0.0.1', port, path: pathname, method, headers: { host } }, res => {
-      let body = '';
-      res.setEncoding('utf8');
-      res.on('data', chunk => { body += chunk; });
-      res.on('end', () => resolve({ status: res.statusCode, headers: res.headers, body }));
-    });
-    req.on('error', reject);
-    req.end();
-  });
-}
+import { build, ROOT, serveSite } from './served-site.mjs';
 
 after(() => {
   // Leaves out/ and the Worker's build settings as a plain build makes them, not the test build's.
@@ -100,47 +63,20 @@ test('the site builds with no posts, with an empty index and an empty feed', () 
 });
 
 describe('the blog served by the Worker', () => {
-  let port;
-  let server;
-  let state;
+  let served;
   let site;
   let blog;
-  const onBlog = (pathname, method) => request(port, blog, pathname, method);
-  const onSite = (pathname, method) => request(port, site, pathname, method);
-  const onPreview = (pathname, method) => request(port, `127.0.0.1:${port}`, pathname, method);
+  const onBlog = (pathname, method) => served.request(blog, pathname, method);
+  const onSite = (pathname, method) => served.request(site, pathname, method);
+  const onPreview = (pathname, method) => served.request(`127.0.0.1:${served.port}`, pathname, method);
 
   before(async () => {
-    port = await freePort();
-    site = `diversifi.localhost:${port}`;
-    blog = `blog.diversifi.localhost:${port}`;
-    const result = build({ BLOG_CONTENT_DIR: 'e2e/fixtures/blog', NEXT_PUBLIC_SITE_URL: `http://${site}` });
-    assert.equal(result.status, 0, result.output);
-
-    // --infer-origin-from-routes=false keeps each request's own Host header; without it wrangler dev rewrites every
-    // request to the first custom domain in wrangler.jsonc. A fresh --persist-to folder starts the Worker's cache empty,
-    // so no llms.txt built for an earlier run's port is served from it.
-    state = mkdtempSync(path.join(os.tmpdir(), 'blog-wrangler-state-'));
-    const args = ['wrangler', 'dev', '--port', String(port), '--ip', '127.0.0.1', '--inspector-port', '0', '--infer-origin-from-routes=false', '--persist-to', state];
-    server = spawn('npx', args, {
-      cwd: ROOT, detached: true, stdio: ['ignore', 'pipe', 'pipe'],
-    });
-    let log = '';
-    server.stdout.on('data', chunk => { log += chunk; });
-    server.stderr.on('data', chunk => { log += chunk; });
-    for (let attempt = 0; ; attempt++) {
-      if (server.exitCode !== null) assert.fail(`wrangler dev exited:\n${log}`);
-      const ready = await onPreview('/robots.txt').then(() => true, () => false);
-      if (ready) break;
-      if (attempt > 120) assert.fail(`wrangler dev did not start:\n${log}`);
-      await new Promise(resolve => setTimeout(resolve, 500));
-    }
+    served = await serveSite(port => ({ BLOG_CONTENT_DIR: 'e2e/fixtures/blog', NEXT_PUBLIC_SITE_URL: `http://diversifi.localhost:${port}` }));
+    site = `diversifi.localhost:${served.port}`;
+    blog = `blog.${site}`;
   });
 
-  after(() => {
-    // wrangler dev runs its runtime as child processes; the group holds them all.
-    if (server && server.exitCode === null) process.kill(-server.pid, 'SIGTERM');
-    if (state) rmSync(state, { recursive: true, force: true });
-  });
+  after(() => served?.stop());
 
   test('the blog host serves the index at its root, newest first, with plain links to each post', async () => {
     const page = await onBlog('/');

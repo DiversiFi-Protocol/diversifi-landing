@@ -6,32 +6,37 @@ import { og } from '@/lib/site';
 import content from './content.json';
 import s from './terms.module.css';
 
-// Legal text is verbatim from the published Terms of Service; only the presentation is ours.
+// The wording is the app's General Terms word for word (app.diversifi.tech/terms/GeneralTerms); only the presentation is
+// this site's. Why it is a copy and how to update it: docs/decisions/2026-12-26-general-terms-copied-from-the-app.md.
 type Block = { p: string } | { ul: string[] };
-type Section = { n: string; title: string; blocks: Block[] };
+type Section = { n?: string; title: string; blocks: Block[] };
 const terms = content as { updated: string; intro: Block[]; sections: Section[] };
 
 export const metadata: Metadata = {
-  title: 'Terms of Service',
-  description: 'The terms that govern your use of the DiversiFi website, the DFiUSD app and related services, including eligibility, fees, risks and dispute resolution.',
+  title: 'General Terms and Conditions',
+  description: 'The terms that govern your use of the DiversiFi website, app and related services, including eligibility, fees, risks and dispute resolution.',
   alternates: { canonical: '/terms' },
-  openGraph: og('/terms', 'Terms of Service · DiversiFi', 'The terms that govern your use of the DiversiFi website, app and services.'),
+  openGraph: og('/terms', 'General Terms and Conditions · DiversiFi', 'The terms that govern your use of the DiversiFi website, app and services.'),
 };
 
-const slug = (sec: Section) => `s${sec.n}`;
+const slug = (sec: Section) => (sec.n ? `s${sec.n}` : sec.title.toLowerCase().replace(/\W+/g, '-'));
 const LETTERS = 'abcdefghijklmnopqrstuvwxyz';
-const AUTO_LINK = /(https?:\/\/[^\s)]+[^\s).,;]|[\w.+-]+@[\w-]+\.[\w.]+[a-z])/g;
+const LINK = /(\[[^\]]+\]\([^\s)]+\)|https?:\/\/[^\s)]+[^\s).,;]|[\w.+-]+@[\w-]+\.[\w.]+[a-z])/g;
+const NAMED_LINK = /^\[(.+)\]\((.+)\)$/;
 
-/* **bold** runs (the conspicuous legal passages) plus auto-linked URLs and email addresses. */
+function TextLink({ source }: { source: string }) {
+  const [, label, href] = source.match(NAMED_LINK) ?? [source, source, source.includes('@') ? `mailto:${source}` : source];
+  return <a href={href} target={href.startsWith('mailto:') ? undefined : '_blank'} rel="noopener">{label}</a>;
+}
+
+/* **bold** runs (the conspicuous legal passages), [named](links), and auto-linked URLs and email addresses. */
 function Rich({ text }: { text: string }) {
   return (
     <>
       {text.split(/(\*\*[^*]+\*\*)/).map((part, i) => {
         const bold = part.startsWith('**') && part.endsWith('**');
         const body = bold ? part.slice(2, -2) : part;
-        const linked = body.split(AUTO_LINK).map((bit, j) =>
-          j % 2 ? <a key={j} href={bit.includes('@') ? `mailto:${bit}` : bit} target={bit.includes('@') ? undefined : '_blank'} rel="noopener">{bit}</a> : bit
-        );
+        const linked = body.split(LINK).map((bit, j) => (j % 2 ? <TextLink key={j} source={bit} /> : bit));
         return bold ? <strong key={i} className={s.caps}>{linked}</strong> : <span key={i}>{linked}</span>;
       })}
     </>
@@ -66,8 +71,8 @@ export default function Terms() {
         <header className={`gridbg ${s.head}`}>
           <Crops />
           <div className={`wrap ${s.headIn}`}>
-            <div className="rail"><span>LEGAL · TERMS OF SERVICE</span><span>LAST UPDATED · {terms.updated.toUpperCase()}</span></div>
-            <h1 className="h1">terms of service.</h1>
+            <div className="rail"><span>LEGAL · GENERAL TERMS</span><span>LAST UPDATED · {terms.updated.toUpperCase()}</span></div>
+            <h1 className="h1">general terms and conditions.</h1>
             <div className={s.intro}><Blocks blocks={terms.intro} /></div>
           </div>
         </header>
@@ -78,7 +83,7 @@ export default function Terms() {
               <span className="label">CONTENTS</span>
               <ol>
                 {terms.sections.map(sec => (
-                  <li key={sec.n}><a href={`#${slug(sec)}`}><span className={s.num}>{sec.n.padStart(2, '0')}</span>{sec.title}</a></li>
+                  <li key={sec.n}><a href={`#${slug(sec)}`}><span className={s.num}>{sec.n?.padStart(2, '0')}</span>{sec.title}</a></li>
                 ))}
               </ol>
             </nav>
@@ -87,7 +92,7 @@ export default function Terms() {
           <article className={s.text}>
             {terms.sections.map(sec => (
               <section key={sec.n} id={slug(sec)} aria-labelledby={`${slug(sec)}-h`} className={s.sec}>
-                <h2 id={`${slug(sec)}-h`} className={s.h}><span className={s.num}>{sec.n.padStart(2, '0')}</span>{sec.title}</h2>
+                <h2 id={`${slug(sec)}-h`} className={s.h}>{sec.n && <span className={s.num}>{sec.n.padStart(2, '0')}</span>}{sec.title}</h2>
                 <Blocks blocks={sec.blocks} />
               </section>
             ))}

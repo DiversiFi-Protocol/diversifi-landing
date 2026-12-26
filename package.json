@@ -9,7 +9,7 @@
     "deploy": "npm run build && wrangler deploy",
     "typecheck": "wrangler types worker/worker-configuration.d.ts > /dev/null && tsc --noEmit && tsc --noEmit -p worker/tsconfig.json",
     "cf-typegen": "wrangler types worker/worker-configuration.d.ts",
-    "test:e2e": "node --test 'e2e/*.test.mjs'"
+    "test:e2e": "node --test --test-concurrency=1 'e2e/*.test.mjs'"
   },
   "dependencies": {
     "next": "16.4.5",

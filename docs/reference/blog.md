@@ -174,7 +174,8 @@ Every blog check passed a few minutes later, and the main site answered exactly 
 
 ## End-to-end test
 
-`npm run test:e2e` (`e2e/blog.test.mjs`, Node's built-in test runner) builds the site four times and serves it with the real Worker under `wrangler dev`, in under a minute:
+`npm run test:e2e` runs `e2e/blog.test.mjs` with Node's built-in test runner, beside the main site's test (see "End-to-end tests" in [serving.md](serving.md)).
+It builds the site four times and serves it with the real Worker under `wrangler dev`, in under a minute:
 
 1. a build with the broken posts in `e2e/fixtures/blog-invalid/` must fail and name each problem with its file and line;
 2. a build with an empty posts folder must pass, with "No posts yet." and an empty feed;

@@ -12,8 +12,7 @@ export type ReserveReading = {
   block: number;
   /** ms since epoch of the block the reading was taken at */
   readAt: number;
-  mintFee: number; // fraction, e.g. 0.001
-  burnFee: number;
+  burnFee: number; // fraction, e.g. 0.001
   mintEnabled: boolean;
   maxReserves: number;
 };
@@ -61,10 +60,9 @@ export async function readReserve(): Promise<ReserveReading> {
   const rm = { address: RM_ADDR, abi: reserveManagerAbi } as const;
   const block = await c.getBlock();
   const at = { blockNumber: block.number };
-  const [targets, total, mintFeeQ, burnFeeQ, mintEnabled, maxRes, ...held] = await Promise.all([
+  const [targets, total, burnFeeQ, mintEnabled, maxRes, ...held] = await Promise.all([
     c.readContract({ ...rm, functionName: 'getTargetAssetParams', ...at }),
     c.readContract({ ...rm, functionName: 'getTotalReservesScaled', ...at }),
-    c.readContract({ ...rm, functionName: 'getMintFeeQ96', ...at }),
     c.readContract({ ...rm, functionName: 'getBurnFeeQ96', ...at }),
     c.readContract({ ...rm, functionName: 'getIsMintEnabled', ...at }),
     c.readContract({ ...rm, functionName: 'getMaxReserves', ...at }),
@@ -83,7 +81,6 @@ export async function readReserve(): Promise<ReserveReading> {
     total: scaledToNum(total as bigint),
     block: Number(block.number),
     readAt: Number(block.timestamp) * 1000,
-    mintFee: Number(((mintFeeQ as bigint) * E18) / Q96) / 1e18,
     burnFee: Number(((burnFeeQ as bigint) * E18) / Q96) / 1e18,
     mintEnabled: mintEnabled as boolean,
     maxReserves: scaledToNum(maxRes as bigint),
@@ -96,7 +93,6 @@ export const FALLBACK_READING: ReserveReading = {
   total: 237975.66,
   block: 26315865,
   readAt: Date.UTC(2026, 9, 31, 9, 0),
-  mintFee: 0,
   burnFee: 0,
   mintEnabled: true,
   maxReserves: 100_000_000,

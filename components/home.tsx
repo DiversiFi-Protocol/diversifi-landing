@@ -148,8 +148,8 @@ export function ReservePanel() {
   );
 }
 
-/* ---------- 03 mint diagram: cycles through the basket coins ---------- */
-function useMintCycle() {
+/* ---------- 03 redeem diagram: cycles through the basket coins ---------- */
+function useCoinCycle() {
   const [idx, setIdx] = useState(0);
   useEffect(() => {
     if (reduced()) return;
@@ -160,18 +160,18 @@ function useMintCycle() {
   return { idx, coin: c };
 }
 
-export function MintDots() {
-  const { idx, coin } = useMintCycle();
+export function RedeemDots() {
+  const { idx, coin } = useCoinCycle();
   return (
     <>
       <div className={s.diaHead}>
-        <span className="label-sm">DEPOSIT BASKET COINS</span>
-        <span style={{ display: 'flex', gap: 3 }}>{COINS.map((k, i) => <i key={k.t} className={s.mintDot} style={{ background: k.color, opacity: i === idx ? 1 : 0.28 }} />)}</span>
+        <span className="label-sm">RECEIVE BASKET COINS</span>
+        <span style={{ display: 'flex', gap: 3 }}>{COINS.map((k, i) => <i key={k.t} className={s.coinDot} style={{ background: k.color, opacity: i === idx ? 1 : 0.28 }} />)}</span>
       </div>
       <div className={s.diaRow}>
-        <span className="chip" style={{ minWidth: 96 }}><i className="sw" style={{ background: coin.color, transition: 'background-color 400ms' }} />{coin.t}</span>
-        <span className="mono dim">→</span>
         <DfiChipInline />
+        <span className="mono dim">→</span>
+        <span className="chip" style={{ minWidth: 96 }}><i className="sw" style={{ background: coin.color, transition: 'background-color 400ms' }} />{coin.t}</span>
       </div>
     </>
   );
