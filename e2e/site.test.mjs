@@ -24,18 +24,20 @@ describe('the main site served by the Worker', () => {
   before(async () => { served = await serveSite(); });
   after(() => served?.stop());
 
-  // docs/decisions/2026-12-26-general-terms-copied-from-the-app.md: /terms carries the app's December 2026 General Terms.
-  test('/terms shows the December 2026 General Terms and links each product\'s terms in the app', async () => {
-    const page = await read('/terms');
-    const words = wordsOf(page);
-    assert.match(words, /LAST UPDATED · DECEMBER 2026/);
-    assert.match(words, /general terms and conditions\./);
-    for (const [label, address] of [
-      ['DFiUSD Terms and Conditions', 'https://app.diversifi.tech/terms/DFiUSDTerms'],
-      ['DFiUSD Mint User Agreement', 'https://app.diversifi.tech/terms/DFiUSDMintUserTerms'],
-      ['USD Prime Vault Terms and Conditions', 'https://app.diversifi.tech/terms/USDPrimeTerms'],
-    ]) assert.match(page, new RegExp(`<a href="${address}"[^>]*>${label}</a>`));
-    assert.doesNotMatch(words, /\]\(|\*\*/, 'the link and bold marks of content.json are drawn, not shown');
+  // docs/decisions/2026-12-26-terms-only-in-the-app.md: the app holds the only copy of the terms.
+  test('/terms and every terms link lead to the General Terms in the app', async () => {
+    const terms = 'https://app.diversifi.tech/terms/GeneralTerms';
+    for (const pathname of ['/terms', '/terms/']) {
+      const response = await served.request('diversifi.tech', pathname);
+      assert.equal(response.status, 302, pathname);
+      assert.equal(response.headers.location, terms, pathname);
+    }
+    for (const [host, pathname] of [['diversifi.tech', '/'], ['diversifi.tech', '/faq'], ['blog.diversifi.tech', '/']]) {
+      const page = await served.request(host, pathname);
+      assert.equal(page.body.match(/<a href="([^"]*)"[^>]*>terms of service<\/a>/)?.[1], terms, host + pathname);
+    }
+    assert.ok((await read('/llms.txt')).includes(`](${terms})`), 'llms.txt links the terms in the app');
+    assert.doesNotMatch(await read('/sitemap.xml'), /\/terms\b/, 'the sitemap lists no address that redirects');
   });
 
   // docs/decisions/2026-12-26-no-offer-to-mint.md: nothing on the site offers to mint DFiUSD.

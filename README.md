@@ -1,6 +1,6 @@
 # diversifi.tech
 
-The marketing site for DFiUSD, the diversified USD stablecoin: home page, FAQ, terms, the whitepaper and audit PDFs, the search and AI files, and the blog at https://blog.diversifi.tech. The app, where holders sell or redeem DFiUSD, lives at https://app.diversifi.tech.
+The marketing site for DFiUSD, the diversified USD stablecoin: home page, FAQ, the whitepaper and audit PDFs, the search and AI files, and the blog at https://blog.diversifi.tech. The app, where holders sell or redeem DFiUSD, lives at https://app.diversifi.tech.
 
 Next.js (App Router) + TypeScript + viem, built as a static export and served on Cloudflare Workers by a small hand-written Worker (`worker/`) that adds the live reserve figures and the security headers.
 

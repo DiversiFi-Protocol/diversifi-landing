@@ -196,8 +196,8 @@ describe('the blog served by the Worker', () => {
       assert.equal(response.status, 301, from);
       assert.equal(response.headers.location, to, from);
     }
-    const terms = await onSite('/terms');
-    assert.equal(terms.status, 200, 'the main site still serves its own pages');
+    const faq = await onSite('/faq');
+    assert.equal(faq.status, 200, 'the main site still serves its own pages');
     assert.match((await onSite('/robots.txt')).body, new RegExp(`^Sitemap: http://${site}/sitemap.xml$`, 'm'));
   });
 

@@ -5,7 +5,7 @@ import { APP_URL, COINGECKO_URL, DOCS_URL, TERMS_URL, UNISWAP_URL, WHITEPAPER_UR
 import { FaqJsonLd, FaqList } from '@/components/FaqList';
 import { pageSeed } from '@/lib/reserve-seed';
 import { og } from '@/lib/site';
-import shell from '../terms/terms.module.css';
+import shell from '../page-shell.module.css';
 import s from './faq.module.css';
 
 const DESC = 'Answers about DFiUSD (Diversified USD): what backs it, how it differs from USDC, what happens if a stablecoin depegs, fees, redemption, audits and risks.';
@@ -59,7 +59,7 @@ export default async function Faq() {
               <span className="mono dim" style={{ fontSize: 13 }}>© 2026 DiversiFi</span>
               <nav aria-label="legal" className={shell.legal}>
                 <Link href="/faq">faq</Link>
-                <Link href={TERMS_URL}>terms of service</Link>
+                <a href={TERMS_URL}>terms of service</a>
               </nav>
             </div>
           </div>

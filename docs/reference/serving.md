@@ -22,10 +22,11 @@ The Worker runs first for every request (`run_worker_first`), with the assets' o
 | Request | Response |
 |---|---|
 | `/blog` or `/blog/*` on diversifi.tech or www.diversifi.tech | 301 to the same path on blog.diversifi.tech (see "How the Worker serves the blog host" in [blog.md](blog.md)) |
-| Any path ending in `/` except `/` | 308 to the same path without the trailing slash, query kept (`/terms/` → `/terms`) |
+| `/terms` or `/terms/` on any host but the blog's | 302 to the General Terms in the app (`TERMS_URL` in `lib/coins.ts`); decided in [2026-12-26-terms-only-in-the-app.md](../decisions/2026-12-26-terms-only-in-the-app.md) |
+| Any other path ending in `/` except `/` | 308 to the same path without the trailing slash, query kept (`/faq/` → `/faq`) |
 | `/robots.txt` | Built per request from the `Host` header by `lib/robots.ts`: preview hosts get `Disallow: /`, and the blog host names the blog's sitemap |
 | `/llms.txt` | Built by `lib/llms.ts` from the cached reading, rebuilt at most hourly; without a reading it carries the static facts and no reserve table |
-| A path without a dot (`/`, `/faq`, `/terms`) | That page's `.html` file, with the live figures filled in when it has any |
+| A path without a dot (`/`, `/faq`) | That page's `.html` file, with the live figures filled in when it has any |
 | `*.txt` client-navigation payloads | The file, with the live reading filled in when it has one |
 | Any `*.html` path, `/404`, `/_not-found`, or a missing file | `404.html` with status 404 |
 | Everything else | The file from `out/` as Workers Static Assets serves it |
@@ -91,7 +92,6 @@ Cache headers, matching what OpenNext sent:
 | Response | `Cache-Control` |
 |---|---|
 | `/` and `/faq` (and their payloads) | `s-maxage=<seconds left on the cached reading>, stale-while-revalidate=2592000` |
-| `/terms` | `s-maxage=31536000, stale-while-revalidate=2592000` |
 | Blog pages, the feed and the blog's sitemap | as Workers Static Assets sends them (below), so a new post or a correction is seen at once |
 | `/llms.txt` | `s-maxage=<seconds left on the cached body>, stale-while-revalidate=2592000` |
 | `/robots.txt` | `public, max-age=3600` |
@@ -109,7 +109,7 @@ It passes `--infer-origin-from-routes=false`: with custom domains listed in `wra
 `npm run test:e2e` runs the test files in `e2e/` one at a time, because each builds the site into the same `out/`.
 `e2e/served-site.mjs` holds what they share: the build, and the built site served by the real Worker under `wrangler dev`.
 
-- `e2e/site.test.mjs` reads a normal build as diversifi.tech: `/terms` shows the December 2026 General Terms and links the product terms in the app, and the home page, the FAQ and `llms.txt` offer no minting.
+- `e2e/site.test.mjs` reads a normal build as diversifi.tech: `/terms` and every terms link lead to the General Terms in the app, and the home page, the FAQ and `llms.txt` offer no minting.
 - `e2e/blog.test.mjs` covers the blog (see "End-to-end test" in [blog.md](blog.md)).
 
 ## Cutover runbook
@@ -179,12 +179,14 @@ After that move, the two addresses must come out of the worker's settings file t
 ## Go-live checks
 
 These checks were run on https://diversifi.tech right after the cutover on 2026-11-23, and all of them passed.
+At that time `/terms` was a page of this site: it answered 200, and the trailing-slash check used `/terms/`.
 Before that, all of them passed on rehearsal.diversifi.tech on 2026-11-22, except the last row, which the rehearsal had no www host for.
 
 | Check | Expected |
 |---|---|
-| `/`, `/faq`, `/terms`, `/docs/whitepaper.pdf`, `/docs/diversifi-audit.pdf` | 200 |
-| `/terms/` | 308 to `/terms` |
+| `/`, `/faq`, `/docs/whitepaper.pdf`, `/docs/diversifi-audit.pdf` | 200 |
+| `/faq/` | 308 to `/faq` |
+| `/terms` and `/terms/` | 302 to `https://app.diversifi.tech/terms/GeneralTerms` |
 | `/sitemap.xml`, `/robots.txt`, `/llms.txt`, `/og-1200x630.png`, `/favicon.ico` | 200 |
 | A path that does not exist, and `/api/subscribe` | 404 |
 | `http://diversifi.tech/` | 301 to `https://diversifi.tech/` |

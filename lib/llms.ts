@@ -1,4 +1,4 @@
-import { APP_URL, AUDIT_URL, COINS, DEPLOY_TX, DOCS_URL, ETHERSCAN, RM_ADDR, TOKEN_ADDR, WHITEPAPER_URL, X_URL } from './coins';
+import { APP_URL, AUDIT_URL, COINS, DEPLOY_TX, DOCS_URL, ETHERSCAN, RM_ADDR, TERMS_URL, TOKEN_ADDR, WHITEPAPER_URL, X_URL } from './coins';
 import { faqs, faqText } from './faq';
 import { FALLBACK_READING, fmtBlock, type ReserveReading } from './reserve';
 import { BLOG_URL, SITE_URL } from './site';
@@ -52,7 +52,7 @@ export function llmsTxt(r: ReserveReading | null): string {
     `- [Blog](${BLOG_URL}/): press releases and posts from DiversiFi`,
     `- [Press releases](${BLOG_URL}/press-releases): the official, canonical copy of each DiversiFi press release`,
     `- [Blog RSS feed](${BLOG_URL}/feed.xml)`,
-    `- [General Terms and Conditions](${SITE_URL}/terms)`,
+    `- [General Terms and Conditions](${TERMS_URL})`,
     `- [X](${X_URL}): announcements`,
     '',
   ].join('\n');

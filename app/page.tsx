@@ -224,7 +224,7 @@ export default async function Home() {
                   <span className="mono dim" style={{ fontSize: 13 }}>© 2026 DiversiFi</span>
                   <nav aria-label="legal" className={s.legal}>
                     <Link href="/faq">faq</Link>
-                    <Link href={TERMS_URL}>terms of service</Link>
+                    <a href={TERMS_URL}>terms of service</a>
                   </nav>
                 </footer>
               </div>
