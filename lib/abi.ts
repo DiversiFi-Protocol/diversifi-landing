@@ -7,7 +7,6 @@ export const reserveManagerAbi = parseAbi([
   'function getTargetAssetParams() view returns (AssetParams[])',
   'function getSpecificReservesScaled(address asset) view returns (uint256)',
   'function getTotalReservesScaled() view returns (uint256)',
-  'function getMintFeeQ96() view returns (uint256)',
   'function getCompoundingMintFeeQ96() view returns (uint256)',
   'function getBurnFeeQ96() view returns (uint256)',
   'function getIsMintEnabled() view returns (bool)',

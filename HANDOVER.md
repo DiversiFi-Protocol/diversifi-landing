@@ -1,8 +1,14 @@
 # diversifi.tech: handover
 
-The marketing site for DFiUSD: home page, `/faq`, `/terms`, the whitepaper and audit PDFs, the search and AI files, and the blog at **https://blog.diversifi.tech**, which holds the canonical copy of each press release. It has **no wallet connection, no transaction code and no email sign-up**. Every "open app" and "get DFiUSD" button links to the app at **https://app.diversifi.tech**, which runs from the `v1-interface` repo.
+The marketing site for DFiUSD: home page, `/faq`, the whitepaper and audit PDFs, the search and AI files, and the blog at **https://blog.diversifi.tech**, which holds the canonical copy of each press release. It has **no wallet connection, no transaction code and no email sign-up**. Every "open app" button links to the app at **https://app.diversifi.tech**, which runs from the `v1-interface` repo.
 
 The site only *reads* public data: the live reserve figures come from the ReserveManagerV1 contract (`0x8978F3A0227453Dd0821bC8A85e4bEF96DAF8327`) through an Ethereum RPC.
+
+The site holds no terms text: `/terms` and every terms link lead to the General Terms in the app.
+Decided in: [docs/decisions/2026-12-26-terms-only-in-the-app.md](docs/decisions/2026-12-26-terms-only-in-the-app.md).
+
+No page offers to mint DFiUSD: minting is off on Ethereum, and the app only lets holders sell or redeem.
+Decided in: [docs/decisions/2026-12-26-no-offer-to-mint.md](docs/decisions/2026-12-26-no-offer-to-mint.md).
 
 ## Stack
 
@@ -27,7 +33,7 @@ The site only *reads* public data: the live reserve figures come from the Reserv
 | Production build | `npm run build` |
 | Deploy | `npm run deploy` (builds, then `wrangler deploy`) |
 | Type check | `npm run typecheck` |
-| Blog end-to-end test | `npm run test:e2e` (under a minute; builds the site with test posts and reads it through the Worker) |
+| End-to-end tests | `npm run test:e2e` (builds the site and reads the blog, the terms links and the minting texts through the Worker) |
 
 **Cloudflare Workers Builds** is connected to this repo (since 2026-11-22), on the Bravo Labs Admin Cloudflare account (`8a77f361840c0e6dda6cae6a3002514c`).
 The `diversifi` worker has two triggers, which mirror what the old Cloudflare Pages project did: a production deploy for `main`, and a preview deploy with its own URL for every other branch.
@@ -107,10 +113,10 @@ If the new site has a bug, putting back the last good version of the worker is i
   The old site served identical content on both, which splits search ranking.
   The rule `www_to_apex` (a 301 to https://diversifi.tech with the same path and query string) was prepared disabled on 2026-11-22 and enabled at cutover.
 - [x] Old URLs keep working (2026-11-23).
-  The old site used trailing slashes (`/terms/`), which the new site 308-redirects to `/terms`; this passed on the real domain as one of the go-live checks.
+  The old site used trailing slashes (`/terms/`), which the new site 308-redirected to `/terms`; this passed on the real domain as one of the go-live checks. `/terms` has since moved to the app.
 - [ ] Cloudflare Web Analytics still records visits after cutover.
   The zone auto-installs the beacon, and the content security policy allows it.
-- [x] Terms reviewed: the company name ("Diversifi Stables, Inc."), Bravo Labs and the bravolabs.xyz email addresses are confirmed correct, and the token is now called DFiUSD instead of USDFI.
+- [x] The September 2025 terms, since replaced by the app's General Terms, reviewed: the company name ("Diversifi Stables, Inc."), Bravo Labs and the bravolabs.xyz email addresses are confirmed correct, and the token is now called DFiUSD instead of USDFI.
 - [x] Old site retired on 2026-11-24: automatic deploys (production, preview and PR comments) are off on the old Pages project `diversifi-landing`, and the old repo `DiversiFi-Protocol/diversifi-landing-old` is archived.
   Every deploy now comes from this repo.
   The Pages project is kept, not deleted: it still serves its last build at `diversifi-landing.pages.dev`, so moving the domain back still works as the last-resort rollback (see "Cutover and rollback").

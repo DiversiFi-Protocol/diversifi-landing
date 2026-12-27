@@ -13,7 +13,7 @@ export type ReserveSeed = { reading: ReserveReading; ok: boolean };
 
 // Compact positional form keeps the encoded seed short (well under the 1 KB at which React's payload moves a
 // string into a length-prefixed text row, which a plain string swap would corrupt).
-type Packed = [coins: [number, number, number][], total: number, block: number, readAt: number, mintFee: number, burnFee: number, mintEnabled: 0 | 1, maxReserves: number, ok: 0 | 1];
+type Packed = [coins: [number, number, number][], total: number, block: number, readAt: number, burnFee: number, mintEnabled: 0 | 1, maxReserves: number, ok: 0 | 1];
 
 const toBase64Url = (s: string) => btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const fromBase64Url = (s: string) => atob(s.replace(/-/g, '+').replace(/_/g, '/'));
@@ -21,7 +21,7 @@ const fromBase64Url = (s: string) => atob(s.replace(/-/g, '+').replace(/_/g, '/'
 export function encodeSeed({ reading, ok }: ReserveSeed): string {
   const packed: Packed = [
     reading.coins.map(c => [c.held, c.target, c.current]),
-    reading.total, reading.block, reading.readAt, reading.mintFee, reading.burnFee,
+    reading.total, reading.block, reading.readAt, reading.burnFee,
     reading.mintEnabled ? 1 : 0, reading.maxReserves, ok ? 1 : 0,
   ];
   return toBase64Url(JSON.stringify(packed));
@@ -31,12 +31,12 @@ export function encodeSeed({ reading, ok }: ReserveSeed): string {
 export function decodeSeed(seed: string): ReserveSeed | null {
   if (seed === SEED_PLACEHOLDER) return null;
   try {
-    const [coins, total, block, readAt, mintFee, burnFee, mintEnabled, maxReserves, ok] = JSON.parse(fromBase64Url(seed)) as Packed;
+    const [coins, total, block, readAt, burnFee, mintEnabled, maxReserves, ok] = JSON.parse(fromBase64Url(seed)) as Packed;
     if (coins.length !== FALLBACK_READING.coins.length) return null;
     return {
       reading: {
         coins: FALLBACK_READING.coins.map((c, i) => ({ t: c.t, held: coins[i][0], target: coins[i][1], current: coins[i][2] })),
-        total, block, readAt, mintFee, burnFee, mintEnabled: mintEnabled === 1, maxReserves,
+        total, block, readAt, burnFee, mintEnabled: mintEnabled === 1, maxReserves,
       },
       ok: ok === 1,
     };

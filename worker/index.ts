@@ -1,4 +1,5 @@
 import './build-env';
+import { TERMS_URL } from '../lib/coins';
 import { llmsTxt } from '../lib/llms';
 import { encodeSeed, readSeed, SEED_PLACEHOLDER, type ReserveSeed } from '../lib/reserve-seed';
 import { initialViewValues, TOKEN_PATTERN } from '../lib/reserve-view';
@@ -14,6 +15,7 @@ import { addPageHeaders } from './headers';
  * - llms.txt with the live reserve table, rebuilt hourly, and robots.txt for the requesting host;
  * - the blog: the pages built under /blog served at the root of blog.diversifi.tech, and diversifi.tech/blog/*
  *   redirected there (docs/reference/blog.md);
+ * - /terms, sent to the terms in the app;
  * - the security, Link and noindex headers, the 308 redirect off a trailing slash, and the 404 page.
  */
 
@@ -35,7 +37,11 @@ export default {
       const rest = path.slice('/blog'.length).replace(/\/+$/, '');
       return new Response(null, { status: 301, statusText: 'Moved Permanently', headers: { Location: `${BLOG_URL}${rest || '/'}${url.search}` } });
     }
-    // Old URLs used trailing slashes (/terms/); one permanent redirect to the canonical form.
+    // Temporary, so no browser keeps sending visitors to the app's address after it changes.
+    if (!isBlogHost(host) && (path === '/terms' || path === '/terms/')) {
+      return new Response(null, { status: 302, statusText: 'Found', headers: { Location: TERMS_URL } });
+    }
+    // Old URLs used trailing slashes (/faq/); one permanent redirect to the canonical form.
     if (path.length > 1 && path.endsWith('/')) {
       return new Response(null, { status: 308, statusText: 'Permanent Redirect', headers: { Location: path.replace(/\/+$/, '') + url.search } });
     }
@@ -84,13 +90,12 @@ async function serveFile(request: Request, env: Env, ctx: ExecutionContext, path
   const asset = await env.ASSETS.fetch(new Request(new URL(assetPath, request.url), request));
   if (asset.status === 404) return notFound(request, env);
   if (path === '/blog/feed.xml' && asset.status === 200) return withHeader(asset, 'content-type', 'application/rss+xml; charset=utf-8');
-  // Blog pages keep the assets' revalidating cache headers: a new post changes the index and feed, and a correction must
-  // reach readers, so no shared cache may keep them for the year the pages below get.
+  // Blog pages hold no live figures. They keep the assets' revalidating cache headers, so a new post or a correction
+  // reaches readers at once.
   if (isBlogPath(path) || !(isPage || path.endsWith('.txt')) || asset.status !== 200) return asset;
 
   const body = await asset.text();
-  // Pages without live figures (/terms) never change between deploys.
-  if (!body.includes(SEED_PLACEHOLDER)) return withCache(new Response(body, asset), isPage ? `s-maxage=31536000, ${STALE_WHILE_REVALIDATE}` : null);
+  if (!body.includes(SEED_PLACEHOLDER)) return new Response(body, asset);
   const seed = await seedFor(ctx);
   const headers = new Headers(asset.headers);
   headers.delete('etag'); // the body below is not the file the ETag describes
@@ -126,10 +131,6 @@ function fillTemplate(body: string, seed: ReserveSeed): string {
 async function notFound(request: Request, env: Env): Promise<Response> {
   const page = await env.ASSETS.fetch(new Request(new URL('/404.html', request.url), request));
   return new Response(page.body, { status: 404, statusText: 'Not Found', headers: page.headers });
-}
-
-function withCache(response: Response, cacheControl: string | null): Response {
-  return cacheControl ? withHeader(response, 'cache-control', cacheControl) : response;
 }
 
 function withHeader(response: Response, name: string, value: string): Response {

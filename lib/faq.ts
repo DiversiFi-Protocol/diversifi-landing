@@ -1,4 +1,4 @@
-import { APP_URL, AUDIT_URL, COINS, rmUrl } from './coins';
+import { APP_URL, AUDIT_URL, COINS, rmUrl, UNISWAP_URL } from './coins';
 import type { ReserveReading } from './reserve';
 
 // One source for the /faq page, its FAQPage JSON-LD and llms.txt, so they never drift apart.
@@ -25,7 +25,7 @@ function split(r: ReserveReading) {
 // can match a query on its own. Keep answers to facts the site already states.
 /** The two answer fragments read from the chain. */
 export function faqSlots(r: ReserveReading, live: boolean) {
-  return { split: split(r), fee: live ? ` It is currently ${pct(r.mintFee)} to mint and ${pct(r.burnFee)} to redeem.` : '' };
+  return { split: split(r), fee: live ? ` It is currently ${pct(r.burnFee)}.` : '' };
 }
 
 /** `slots` replaces the live fragments, for the build-time template (see lib/reserve-view.ts). */
@@ -62,11 +62,11 @@ export function faqs(r: ReserveReading, live: boolean, slots = faqSlots(r, live)
     },
     {
       q: 'what are DFiUSD’s fees?',
-      a: [`Minting and redeeming can carry a fee, set in the contract.${fee} The app reads the fee from the chain and shows exactly what you will receive before you confirm.`],
+      a: [`Redeeming can carry a fee, set in the contract.${fee} The app reads the fee from the chain and shows exactly what you will receive before you confirm.`],
     },
     {
       q: 'how do I get DFiUSD?',
-      a: ['Swap USDC, USDT, DAI or any other basket coin for DFiUSD in the ', { text: 'DiversiFi app', href: APP_URL }, ', which routes through the DFiUSD pools on Uniswap. You can also mint it with the full basket.'],
+      a: ['Minting DFiUSD is off, and the ', { text: 'DiversiFi app', href: APP_URL }, ' no longer sells it. Holders can still sell or redeem DFiUSD in the app, and it trades on ', { text: 'Uniswap', href: UNISWAP_URL }, '.'],
     },
     {
       q: 'how do I redeem DFiUSD?',

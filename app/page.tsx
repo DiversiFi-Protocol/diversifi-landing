@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { Crops, DfiChip, Mark, MiniBar, Ruler, Wordmark } from '@/components/brand';
-import { IssuerExplainer, MarketMorph, MintDots, ReservePanel, ReserveSection, ContractRow } from '@/components/home';
+import { IssuerExplainer, MarketMorph, ReservePanel, ReserveSection, ContractRow } from '@/components/home';
 import { ReserveProvider } from '@/components/ReserveProvider';
 import { APP_URL, AUDIT_URL, COINGECKO_URL, COINS, CONTACT_MAIL, DEPLOY_TX, DOCS_URL, ETHERSCAN, RM_ADDR, rmUrl, TERMS_URL, TOKEN_ADDR, tokenUrl, UNISWAP_URL, WHITEPAPER_URL, X_URL } from '@/lib/coins';
 import { SITE_DESC, SITE_URL } from '@/lib/site';
@@ -58,7 +58,7 @@ export default async function Home() {
               <p className="h1">structured stability.</p>
               <p className="dim pretty" style={{ maxWidth: '34em' }}>Every DFiUSD is backed 1:1 by a basket of diversified USD stablecoins, no single issuer can sink it.</p>
               <div className={s.ctaRow}>
-                <a href={APP_URL} className="btn btn-primary">get DFiUSD</a>
+                <a href={APP_URL} className="btn btn-primary">open app</a>
                 <a href="#reserve" className="btn btn-secondary">check reserves</a>
               </div>
               <div className={s.conc}>
@@ -88,12 +88,7 @@ export default async function Home() {
           <h2 id="how-h" className="sr-only">how DFiUSD works</h2>
           <div className={s.cards}>
             <article className={s.card}>
-              <div className={s.cardHead}><span className={s.num}>01</span><h3 className="h3">mint</h3></div>
-              <div aria-hidden="true" className={s.dia}><MintDots /></div>
-              <p className="dim pretty">Deposit a basket stablecoin and receive DFiUSD. The deposit enters the reserve at the target split.</p>
-            </article>
-            <article className={s.card}>
-              <div className={s.cardHead}><span className={s.num}>02</span><h3 className="h3">hold</h3></div>
+              <div className={s.cardHead}><span className={s.num}>01</span><h3 className="h3">hold</h3></div>
               <div aria-hidden="true" className={s.dia}>
                 <div className={s.diaHead}><span className="label-sm">ERC-20 · ETHEREUM MAINNET</span></div>
                 <div className={s.diaRow}>
@@ -103,6 +98,18 @@ export default async function Home() {
                 </div>
               </div>
               <p className="dim pretty">DFiUSD is a plain ERC-20 on Ethereum. Hold it, send it, or trade it on Uniswap.</p>
+            </article>
+            <article className={s.card}>
+              <div className={s.cardHead}><span className={s.num}>02</span><h3 className="h3">redeem</h3></div>
+              <div aria-hidden="true" className={s.dia}>
+                <div className={s.diaHead}><span className="label-sm">RECEIVE EVERY BASKET COIN</span></div>
+                <div className={s.diaRow}>
+                  <DfiChip />
+                  <span className="mono dim">→</span>
+                  <span className="chip">{COINS.map(c => <i key={c.t} className="sw" style={{ background: c.color }} />)}</span>
+                </div>
+              </div>
+              <p className="dim pretty">Burn DFiUSD and receive the reserve’s current mix of every coin in the basket, less any redeem fee.</p>
             </article>
             <article className={`${s.card} ${s.cardDashed}`}>
               <div className={s.cardHead} style={{ justifyContent: 'space-between', flexWrap: 'wrap' }}>
@@ -217,14 +224,14 @@ export default async function Home() {
                   <span className="mono dim" style={{ fontSize: 13 }}>© 2026 DiversiFi</span>
                   <nav aria-label="legal" className={s.legal}>
                     <Link href="/faq">faq</Link>
-                    <Link href={TERMS_URL}>terms of service</Link>
+                    <a href={TERMS_URL}>terms of service</a>
                   </nav>
                 </footer>
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-                <span className="label">MINT, SWAP OR REDEEM IN THE APP</span>
+                <span className="label">SELL OR REDEEM IN THE APP</span>
                 <div className={s.ctaRow}>
-                  <a href={APP_URL} className="btn btn-primary">get DFiUSD</a>
+                  <a href={APP_URL} className="btn btn-primary">open app</a>
                   <a href="#reserve" className="btn btn-secondary">check reserves</a>
                 </div>
               </div>

@@ -134,7 +134,7 @@ The Worker (`worker/index.ts`) tells the hosts apart by the `Host` header (`isSi
 
 So `blog.diversifi.tech/faq` is a 404: the main site's pages stay on the main host.
 The trailing-slash rule, the security headers and the 404 page are the same as on the main host (see "Requests" and "Headers" in [serving.md](serving.md)).
-Blog pages and the feed keep the assets' revalidating cache headers (`public, max-age=0, must-revalidate` with an ETag), not the year-long `s-maxage` of `/terms`: a new post changes the index and the feed, and a correction must reach readers.
+Blog pages and the feed keep the assets' revalidating cache headers (`public, max-age=0, must-revalidate` with an ETag): a new post changes the index and the feed, and a correction must reach readers.
 
 ## Custom domain
 
@@ -155,7 +155,7 @@ Blog go-live checks, on the real hosts:
 | `https://blog.diversifi.tech/robots.txt` | `Sitemap: https://blog.diversifi.tech/sitemap.xml` |
 | `https://blog.diversifi.tech/no-such-post` and `https://blog.diversifi.tech/faq` | 404 |
 | `https://diversifi.tech/blog/x?y=1` | 301 to `https://blog.diversifi.tech/x?y=1` |
-| `https://diversifi.tech/`, `/faq`, `/terms` | Still 200, as in "Go-live checks" in [serving.md](serving.md) |
+| `https://diversifi.tech/`, `/faq` | Still 200, as in "Go-live checks" in [serving.md](serving.md) |
 | `https://diversifi.bravo-labs-admin.workers.dev/` | Still answers, with `X-Robots-Tag` |
 | The certificate for blog.diversifi.tech | Valid, issued for the host |
 
@@ -174,7 +174,8 @@ Every blog check passed a few minutes later, and the main site answered exactly 
 
 ## End-to-end test
 
-`npm run test:e2e` (`e2e/blog.test.mjs`, Node's built-in test runner) builds the site four times and serves it with the real Worker under `wrangler dev`, in under a minute:
+`npm run test:e2e` runs `e2e/blog.test.mjs` with Node's built-in test runner, beside the main site's test (see "End-to-end tests" in [serving.md](serving.md)).
+It builds the site four times and serves it with the real Worker under `wrangler dev`, in under a minute:
 
 1. a build with the broken posts in `e2e/fixtures/blog-invalid/` must fail and name each problem with its file and line;
 2. a build with an empty posts folder must pass, with "No posts yet." and an empty feed;

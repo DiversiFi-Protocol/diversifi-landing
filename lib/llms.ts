@@ -1,4 +1,4 @@
-import { APP_URL, AUDIT_URL, COINS, DEPLOY_TX, DOCS_URL, ETHERSCAN, RM_ADDR, TOKEN_ADDR, WHITEPAPER_URL, X_URL } from './coins';
+import { APP_URL, AUDIT_URL, COINS, DEPLOY_TX, DOCS_URL, ETHERSCAN, RM_ADDR, TERMS_URL, TOKEN_ADDR, WHITEPAPER_URL, X_URL } from './coins';
 import { faqs, faqText } from './faq';
 import { FALLBACK_READING, fmtBlock, type ReserveReading } from './reserve';
 import { BLOG_URL, SITE_URL } from './site';
@@ -44,7 +44,7 @@ export function llmsTxt(r: ReserveReading | null): string {
     '## Links',
     '',
     `- [Home](${SITE_URL}/): what DFiUSD is, the live reserve, and what happens if an issuer fails`,
-    `- [DiversiFi app](${APP_URL}): swap, mint and redeem DFiUSD`,
+    `- [DiversiFi app](${APP_URL}): sell and redeem DFiUSD`,
     `- [FAQ](${SITE_URL}/faq): backing, depegs, fees, redemption, audits and risks`,
     `- [Documentation](${DOCS_URL}): protocol mechanics, contract API and risks`,
     `- [Whitepaper](${WHITEPAPER_URL}): PDF`,
@@ -52,7 +52,7 @@ export function llmsTxt(r: ReserveReading | null): string {
     `- [Blog](${BLOG_URL}/): press releases and posts from DiversiFi`,
     `- [Press releases](${BLOG_URL}/press-releases): the official, canonical copy of each DiversiFi press release`,
     `- [Blog RSS feed](${BLOG_URL}/feed.xml)`,
-    `- [Terms of Service](${SITE_URL}/terms)`,
+    `- [General Terms and Conditions](${TERMS_URL})`,
     `- [X](${X_URL}): announcements`,
     '',
   ].join('\n');
