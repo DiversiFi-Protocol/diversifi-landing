@@ -1,9 +1,11 @@
-// End-to-end test of what the main site says: a normal build served by the real Worker (served-site.mjs), read at
-// diversifi.tech the way a visitor's browser or an AI assistant reads it.
+// End-to-end test of the main site: a normal build served by the real Worker (served-site.mjs), its words read at
+// diversifi.tech the way a visitor's browser or an AI assistant reads them, and its layout measured in a real browser
+// (browser.mjs).
 // Run with `npm run test:e2e`. It builds the site once and starts wrangler dev.
 
 import { after, before, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
+import { startBrowser } from './browser.mjs';
 import { serveSite } from './served-site.mjs';
 
 /** The words of a page as a reader sees them: no scripts, styles or tags, entities decoded, spaces collapsed. */
@@ -54,5 +56,65 @@ describe('the main site served by the Worker', () => {
     }
     assert.doesNotMatch(wordsOf(await read('/')), /get DFiUSD/, 'the home page buttons open the app without promising DFiUSD');
     assert.match(wordsOf(await read('/faq')), /how do I get DFiUSD\? Minting DFiUSD is off/);
+  });
+
+  // docs/decisions/2026-12-26-reserve-bar-labels-like-the-app.md: every coin's name and percentage can be read, on
+  // phones and on computers. The shares are the reserve's own; where Ethereum cannot be read, the page shows the last
+  // known ones.
+  describe('the names and percentages under the reserve bar', () => {
+    let browser;
+    before(async () => { browser = await startBrowser(); });
+    after(() => browser?.close());
+
+    for (const { screen, width, height, phone } of [
+      { screen: 'the narrowest phone', width: 320, height: 640, phone: true },
+      { screen: 'a phone', width: 390, height: 844, phone: true },
+      // The hero has two columns here, so its bar is narrow although the screen is not.
+      { screen: 'a small laptop', width: 1024, height: 768 },
+      { screen: 'a desktop', width: 1440, height: 1000 },
+    ]) {
+      test(`have one size and are clear of each other and the marks on ${screen}`, async () => {
+        const page = await browser.open(`http://127.0.0.1:${served.port}/`, { width, height, phone });
+        // The labels appear once the bar has been on screen, and letters take other widths until the page's own font
+        // has loaded.
+        await page.until(() => {
+          const labels = document.querySelector('[data-testid="reserve-bar-labels"]');
+          labels?.scrollIntoView({ block: 'center' });
+          return !!labels && document.readyState === 'complete' && document.fonts.status === 'loaded'
+            && [...labels.children].every(column => getComputedStyle(column).opacity === '1');
+        });
+        // Each text by the box of its letters, and each mark by its own.
+        const { drawn, bar } = await page.evaluate(() => {
+          const labels = document.querySelector('[data-testid="reserve-bar-labels"]');
+          const boxOf = shape => { const { left, right, top, bottom } = shape.getBoundingClientRect(); return { left, right, top, bottom }; };
+          return {
+            bar: boxOf(labels),
+            drawn: [...labels.querySelectorAll('*')].filter(element => element.childElementCount === 0).map(element => {
+              const letters = document.createRange();
+              letters.selectNodeContents(element);
+              return { text: element.textContent, fontSize: getComputedStyle(element).fontSize, ...boxOf(element.textContent ? letters : element) };
+            }),
+          };
+        });
+        await page.close();
+
+        const texts = drawn.filter(({ text }) => text !== '');
+        const marks = drawn.filter(({ text }) => text === '');
+        const names = texts.filter((_, i) => i % 2 === 0);
+        const percentages = texts.filter((_, i) => i % 2 === 1);
+        assert.deepEqual(names.map(({ text }) => text), ['USDC', 'DAI', 'USDS', 'USDT', 'GHO', 'FDUSD', 'frxUSD']);
+        for (const { text } of percentages) assert.match(text, /^[1-9]\d?\.\d%$/);
+        assert.equal(marks.length, 7);
+
+        const room = 2;
+        const touching = texts.flatMap((text, i) => [...texts.slice(i + 1), ...marks]
+          .filter(other => text.left < other.right + room && other.left < text.right + room && text.top < other.bottom && other.top < text.bottom)
+          .map(other => `${text.text} and ${other.text || 'a mark'}`));
+        assert.deepEqual(touching, []);
+        const outside = texts.filter(({ left, right }) => left < bar.left - 1 || right > bar.right + 1).map(({ text }) => text);
+        assert.deepEqual(outside, [], 'texts past the ends of the bar');
+        assert.deepEqual(percentages.map(({ fontSize }) => fontSize), names.map(({ fontSize }) => fontSize), 'font sizes');
+      });
+    }
   });
 });

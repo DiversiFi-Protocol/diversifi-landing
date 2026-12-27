@@ -77,8 +77,13 @@ export function barView(reading: ReserveReading, mode: ReserveMode, props: BarPr
   const data = reading.coins;
   const minCol = (state.width - 12) * Math.min(...data.map(c => c.current)) / 100;
   const stagger = props.size !== 'sm' && minCol < (props.size === 'lg' ? 64 : 52);
-  const tickerFs = minCol < 36 ? 11 : props.size === 'lg' ? 13 : 12;
-  const shareFs = minCol < 36 ? 13 : minCol < 48 ? 16 : props.size === 'lg' ? 24 : 16;
+  const labelFs = minCol < 36 ? 11 : props.size === 'lg' ? 13 : 12;
+  // Two rows once the columns are narrower than a label. The last coin is always in the lower row: its label ends at
+  // the bar's right end and can reach back past its own column, and only the upper row has other coins' marks beside it.
+  const inLowerRow = (i: number) => stagger && (COINS.length - 1 - i) % 2 === 0;
+  // The lower row's mark ends level with the upper row's text (.lab in ReserveBar.module.css: 8px above, two lines of
+  // 1.2em, 4px between), so the two rows never share a line.
+  const lowerRowStem = 14 + 8 + labelFs * 2.4 + 4;
   const asOf = hhmm(reading.readAt) + ' UTC';
   // Balanced when every coin is within 0.05 percentage points of its target; issuers counted from the coin list (DAI and USDS share one).
   const balanced = data.every(c => Math.abs(c.current - c.target) < 0.05);
@@ -94,13 +99,11 @@ export function barView(reading: ReserveReading, mode: ReserveMode, props: BarPr
 
   return {
     rootOpacity: mode === 'unavailable' ? '0.35' : '1',
-    tickerSize: `${tickerFs}px`,
-    shareSize: `${shareFs}px`,
+    labelSize: `${labelFs}px`,
     coins: COINS.map((c, i) => ({
       segmentLabel: `${c.t}, ${data[i].current.toFixed(1)} percent of the reserve. Opens its balance on Etherscan.`,
       flex: `${data[i].current} 1 0px`,
-      stemHeight: `${stagger && i % 2 ? 44 : 14}px`,
-      labelAlign: stagger && i === COINS.length - 1 ? 'flex-end' : 'flex-start',
+      stemHeight: `${inLowerRow(i) ? lowerRowStem : 14}px`,
       // Pre-rendered HTML carries the final share; the count-up only runs once the bar is shown.
       share: loading ? '00.0%' : (data[i].current * (state.shown ? state.progress : 1)).toFixed(1) + '%',
     })),

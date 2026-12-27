@@ -107,7 +107,7 @@ export function ReserveBar({ size = 'md', readout = false, showTotal = true, sta
         ))}
       </div>
       {size !== 'sm' && (
-        <div className={s.labels} aria-hidden="true">
+        <div className={s.labels} aria-hidden="true" data-testid="reserve-bar-labels">
           {COINS.map((c, i) => (
             <div
               key={c.t}
@@ -120,9 +120,9 @@ export function ReserveBar({ size = 'md', readout = false, showTotal = true, sta
               }}
             >
               <i className={s.stem} style={{ height: view.coins[i].stemHeight }} />
-              <div className={s.lab} style={{ alignSelf: view.coins[i].labelAlign }}>
-                <span style={{ fontSize: view.tickerSize }} className={s.ticker}>{c.t}</span>
-                <span style={{ fontSize: view.shareSize }} className={loading ? `${s.share} skel` : s.share}>{view.coins[i].share}</span>
+              <div className={s.lab} style={{ fontSize: view.labelSize }}>
+                <span className={s.ticker}>{c.t}</span>
+                <span className={loading ? `${s.share} skel` : s.share}>{view.coins[i].share}</span>
               </div>
             </div>
           ))}
