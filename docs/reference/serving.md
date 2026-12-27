@@ -54,6 +54,19 @@ Limits:
 
 Plain version: the pages are built with blanks where the numbers go, the Worker fills the blanks with the latest reading, and the page in the browser works out the same numbers from the same reading, so nothing has to be corrected when it starts.
 
+### The labels under the reserve bar
+
+`barView` also gives the size of the names and percentages under the home page's bar (`labelSize`) and the length of the mark above each (`stemHeight`), from the bar's width and the smallest share; `components/ReserveBar.module.css` places them.
+
+- A coin's percentage has its name's font size: 12px, or 11px where the narrowest segment is under 36px.
+- A coin's mark and label stand under the middle of its segment, except the first coin's, which keep to the bar's left end, and the last coin's, which keep to its right end.
+- Where the narrowest segment is under 52px, the labels take two rows, and the lower row's marks reach down past the upper row's text.
+- The app's bar in the `v1-interface` repo is a copy of this one, so a change to these labels is made in both.
+
+Decided in: [2026-12-26-reserve-bar-labels-like-the-app.md](../decisions/2026-12-26-reserve-bar-labels-like-the-app.md).
+
+Plain version: each coin's name and percentage are the same size and sit under the middle of its color, on two lines where there is little room, so none covers another.
+
 ## Edge cache
 
 `cached()` in `worker/index.ts` keeps two values, each in the isolate's memory and in the Cache API (cache `diversifi-worker`), with concurrent misses sharing one rebuild:
@@ -109,7 +122,12 @@ It passes `--infer-origin-from-routes=false`: with custom domains listed in `wra
 `npm run test:e2e` runs the test files in `e2e/` one at a time, because each builds the site into the same `out/`.
 `e2e/served-site.mjs` holds what they share: the build, and the built site served by the real Worker under `wrangler dev`.
 
+`e2e/browser.mjs` opens pages in a Chromium that is already on the computer, for tests of how a page is laid out: the newest `chromium-headless-shell` that Playwright downloaded for this user, or else an installed Chrome.
+Set `CHROMIUM_PATH` to use another one.
+Decided in: [2026-12-26-browser-tests-without-a-package.md](../decisions/2026-12-26-browser-tests-without-a-package.md).
+
 - `e2e/site.test.mjs` reads a normal build as diversifi.tech: `/terms` and every terms link lead to the General Terms in the app, and the home page, the FAQ and `llms.txt` offer no minting.
+  It also opens the home page in Chromium in windows 320, 390, 1024 and 1440 pixels wide, and checks that under the reserve bar every percentage has its name's font size and no name, percentage or mark touches another.
 - `e2e/blog.test.mjs` covers the blog (see "End-to-end test" in [blog.md](blog.md)).
 
 ## Cutover runbook
