@@ -76,12 +76,14 @@ describe('the main site served by the Worker', () => {
       test(`have one size and are clear of each other and the marks on ${screen}`, async () => {
         const page = await browser.open(`http://127.0.0.1:${served.port}/`, { width, height, phone });
         // The labels appear once the bar has been on screen, and letters take other widths until the page's own font
-        // has loaded.
+        // has loaded. With less motion asked for, app/globals.css still gives every change 1ms, and a text takes its
+        // label's new size a frame after the label.
         await page.until(() => {
           const labels = document.querySelector('[data-testid="reserve-bar-labels"]');
           labels?.scrollIntoView({ block: 'center' });
           return !!labels && document.readyState === 'complete' && document.fonts.status === 'loaded'
-            && [...labels.children].every(column => getComputedStyle(column).opacity === '1');
+            && [...labels.children].every(column => getComputedStyle(column).opacity === '1')
+            && labels.getAnimations({ subtree: true }).length === 0;
         });
         // Each text by the box of its letters, and each mark by its own.
         const { drawn, bar } = await page.evaluate(() => {
