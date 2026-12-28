@@ -35,7 +35,7 @@ There is no email sign-up; readers follow the blog through its RSS feed.
 
 ## Consequences
 
-- Publishing a post means merging a pull request and running a production build (pushes start no builds at the moment; see "Stack" in [HANDOVER.md](../../HANDOVER.md)).
+- Publishing a post means merging a pull request and running a production build.
 - The worker gains a third custom domain, blog.diversifi.tech, listed in `wrangler.jsonc` with the other two (see "Custom domain" in [docs/reference/blog.md](../reference/blog.md)).
 - The site still collects no email addresses.
 
