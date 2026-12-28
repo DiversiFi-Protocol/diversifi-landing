@@ -64,7 +64,7 @@ To publish:
 1. Add `content/blog/<slug>.md`, and any image to `public/blog/`.
 2. Run `npm run preview` and open `http://localhost:8787/blog/<slug>` to read the post as it will look.
    Local and preview hosts serve the blog under `/blog`; links on the page point at blog.diversifi.tech.
-3. Open a pull request; once it merges, the production build publishes it (pushes start no builds at the moment, see "Stack" in [HANDOVER.md](../../HANDOVER.md)).
+3. Open a pull request; once it merges, the production build publishes it.
 
 A correction edits the post in place and adds a dated note at the end of its text, such as `## Correction, December 20, 2026`; the `date` stays the original publication date.
 

@@ -162,7 +162,7 @@ Measured in the rehearsal:
 
 The run on 2026-11-23:
 
-- Before it, the worker's production version was rebuilt from `main` at `0911f76` by a production build on Workers Builds, started by hand because pushes to this repo start no builds (see "Stack" in [HANDOVER.md](../../HANDOVER.md)).
+- Before it, the worker's production version was rebuilt from `main` at `0911f76` by a production build on Workers Builds, started by hand because pushes to this repo started no builds then.
   That build carries the dedicated "DiversiFi Landing Site" Alchemy app key in `NEXT_PUBLIC_RPC_URL`.
 - The two CNAME records were as step 1 describes, both `diversifi-landing.pages.dev` and proxied.
 - Steps 2 to 5 were run: both hostnames removed from the Pages project, both CNAME records deleted, both hostnames attached as Worker custom domains of `diversifi`, and `www_to_apex` enabled.
@@ -178,7 +178,7 @@ There are two ways back, and the first one is preferred.
 
 - **For a problem in the new site's code:** roll the worker back to its previous version, in the Workers dashboard (`diversifi`, Deployments) or with `npx wrangler rollback`.
   That is instant and keeps the custom domains on the worker, so a version from before the blog serves the main site's pages at blog.diversifi.tech, with `X-Robots-Tag: noindex, nofollow` and a `robots.txt` that disallows everything.
-  Fixing forward with a new build of `main` also works; pushes currently start no builds, so the production build has to be started by hand (see "Stack" in [HANDOVER.md](../../HANDOVER.md)).
+  Fixing forward by merging to `main`, which starts a new production build, also works.
 - **To go back to the old site:**
   1. Detach both hostnames from the worker's custom domains.
   2. Restore the two CNAME records noted in step 1 of the "Cutover runbook" (`diversifi-landing.pages.dev`, proxied).

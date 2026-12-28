@@ -37,7 +37,7 @@ Decided in: [docs/decisions/2026-12-26-no-offer-to-mint.md](docs/decisions/2026-
 
 **Cloudflare Workers Builds** is connected to this repo (since 2026-11-22), on the Bravo Labs Admin Cloudflare account (`8a77f361840c0e6dda6cae6a3002514c`).
 The `diversifi` worker has two triggers, which mirror what the old Cloudflare Pages project did: a production deploy for `main`, and a preview deploy with its own URL for every other branch.
-A build started by a push reports on its pull request as the "Workers Builds: diversifi" check, so while pushes start no builds (below), pull requests get no such check.
+A push to `main` therefore publishes the site, and a push to a pull request's branch reports on it as the "Workers Builds: diversifi" check.
 
 | Trigger | Branches | Build command | Deploy command |
 |---|---|---|---|
@@ -47,14 +47,15 @@ A build started by a push reports on its pull request as the "Workers Builds: di
 `wrangler versions upload` uploads a preview version of the worker without promoting it to production.
 Preview URLs on workers.dev are on, so each of those versions gets its own address.
 
-Pushes to this repo currently start no builds.
-The Cloudflare GitHub app does not seem to receive push events for the repo since it was renamed from `diversifi` to `diversifi-landing`.
-Until that is fixed, a build runs only when someone starts it by hand on its trigger, in the Cloudflare dashboard or through the API; merging to `main` deploys nothing by itself.
-In the dashboard: Workers & Pages, `diversifi`, Deployments, the "More options" menu on the newest version built from `main`, then "Retry build".
-A build started by hand records only its branch, not a commit, so retrying it builds the newest commit of `main` on the "Deploy default branch" trigger, with that trigger's build variables; this is how the production build of 2026-12-19 was started.
+The builds start through the "Cloudflare Workers and Pages" GitHub app on the `DiversiFi-Protocol` organization, which is limited to selected repositories.
+`diversifi-landing` must stay in that list (organization settings, GitHub Apps, the app's "Configure" page, "Repository access").
+Without it, pushes start no builds and the worker's build settings say "This project is disconnected from your Git account".
+The repository was missing from the list until 2026-12-27, so before then every build was started by hand.
+Plain version: Cloudflare only hears about pushes to repositories that its GitHub app is allowed to see, so this repository has to stay on the app's list.
+
+A build can still be started by hand, in the dashboard: Workers & Pages, `diversifi`, Deployments, the "More options" menu on the newest version built from `main`, then "Retry build".
+A build started by hand records only its branch, not a commit, so retrying it builds the newest commit of `main` on the "Deploy default branch" trigger, with that trigger's build variables.
 Through the API, the Builds API needs a user-owned API token with the "Workers Builds Configuration" Edit permission; the sign-in that `wrangler login` creates cannot reach it.
-Plain version: Cloudflare is supposed to rebuild the site whenever code is pushed, but right now it does not notice the pushes, so every build has to be started by hand.
-To start one, press "Retry build" on the newest build of `main` in the Cloudflare dashboard; it builds whatever `main` holds at that moment.
 
 The worker serves https://diversifi.tech and https://www.diversifi.tech since the cutover on 2026-11-23 (see "Cutover and rollback"), and https://blog.diversifi.tech since the production deploy of 2026-12-19, which attached it (see the "Go-live checklist").
 It also answers at https://diversifi.bravo-labs-admin.workers.dev, which is not indexed by search engines, because it is not the production host.
@@ -105,7 +106,6 @@ If the new site has a bug, putting back the last good version of the worker is i
   On workers.dev and preview URLs, which the key does not allow, browsers fall back to the public RPCs.
   A server `RPC_URL` is optional and needs a key with no origin limit (see "Settings to set in your Cloudflare account"); the public RPCs work without it.
 - [x] Workers Builds connected with both triggers, "Deploy default branch" and "Deploy non-production branches" (see Stack), and preview URLs on workers.dev turned on (2026-11-22).
-  Pushes currently start no builds, so each build is started by hand (see Stack).
 - [x] Cutover rehearsed on 2026-11-22 on rehearsal.diversifi.tech, with zero failed requests; every go-live check except the www redirect passed there (see "Cutover and rollback")
 - [x] At cutover, diversifi.tech and www.diversifi.tech removed from the old Pages project `diversifi-landing` first, then added as custom domains on the worker, following the "Cutover runbook" in [docs/reference/serving.md](docs/reference/serving.md) (2026-11-23)
 - [x] diversifi.tech points at the worker, and every one of the "Go-live checks" in [docs/reference/serving.md](docs/reference/serving.md) passes on the real domain, including that it does **not** send `X-Robots-Tag` (2026-11-23)
@@ -121,7 +121,7 @@ If the new site has a bug, putting back the last good version of the worker is i
   Every deploy now comes from this repo.
   The Pages project is kept, not deleted: it still serves its last build at `diversifi-landing.pages.dev`, so moving the domain back still works as the last-resort rollback (see "Cutover and rollback").
   On 2026-11-22 the old repo was renamed from `diversifi-landing` to `diversifi-landing-old`, and this repo from `diversifi` to `diversifi-landing`; the Pages project and the worker kept their names.
-  The Pages project's saved repo name still reads `diversifi-landing`, but it is tied to the old repo by id, and with deploys off it builds nothing.
+  The Pages project is tied to the old repo by id, and with deploys off it builds nothing.
 - [x] Zone hardened on 2026-11-22:
   - Always Use HTTPS is on, minimum TLS is 1.2, and SSL mode is Full (strict).
   - CAA records allow letsencrypt.org, pki.goog, ssl.com and sectigo.com, for both `issue` and `issuewild`.
