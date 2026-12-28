@@ -50,7 +50,7 @@ Preview URLs on workers.dev are on, so each of those versions gets its own addre
 The builds start through the "Cloudflare Workers and Pages" GitHub app on the `DiversiFi-Protocol` organization, which is limited to selected repositories.
 `diversifi-landing` must stay in that list (organization settings, GitHub Apps, the app's "Configure" page, "Repository access").
 Without it, pushes start no builds and the worker's build settings say "This project is disconnected from your Git account".
-The repository was missing from the list until 2026-12-27, so before then every build was started by hand.
+The repository was missing from the list until 2026-12-28, so before then every build was started by hand.
 Plain version: Cloudflare only hears about pushes to repositories that its GitHub app is allowed to see, so this repository has to stay on the app's list.
 
 A build can still be started by hand, in the dashboard: Workers & Pages, `diversifi`, Deployments, the "More options" menu on the newest version built from `main`, then "Retry build".
