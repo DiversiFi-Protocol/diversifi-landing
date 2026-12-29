@@ -122,15 +122,15 @@ It passes `--infer-origin-from-routes=false`: with custom domains listed in `wra
 | File | What it is | Who asks for it |
 |---|---|---|
 | `app/favicon.ico` | The ring mark on a dark rounded square, as PNG pictures of 16, 32, 48 and 256 pixels | Direct requests for `/favicon.ico`, and browsers that show no SVG icons; Next.js links it on every page, before the SVG and with a content hash after the `?` |
-| `public/diversifi-mark-dark.svg` | The ring mark alone, off-white on a clear background | Chrome, for its tabs, although the `.ico` is linked first (seen on 2026-12-28); linked by `icons` in `app/layout.tsx` |
+| `public/favicon.svg` | The same drawing as an SVG | Chrome, for its tabs, although the `.ico` is linked first (seen on 2026-12-28); linked by `icons` in `app/layout.tsx` |
 | `public/app-icon-512.png` | The ring mark on a dark square | Apple devices that put the site on their home screen; linked by `icons` in `app/layout.tsx` |
 
-`app/favicon.ico` has the same drawing as the app's icon, `public/favicon.svg` in the `v1-interface` repo: a square in `#0D0E10` with corners rounded by 22% of its width, and the mark of `public/diversifi-mark-dark.svg` at 88% in its middle.
-The dark square keeps the off-white ring readable on a light background.
-To change the icon, draw that SVG again at each of the four sizes and put the pictures into one `.ico` file; nothing in the build draws it.
-Until 2026-12-28 the file was the triangle that a new Next.js project starts with.
+`public/favicon.svg` has the same drawing as the app's icon, the file of the same name in the `v1-interface` repo: a square in `#0D0E10` with corners rounded by 22% of its width, and the mark of `public/diversifi-mark-dark.svg` at 88% in its middle.
+The dark square keeps the off-white ring readable on a light browser tab, where the ring alone has a contrast of about 1.2 to 1.
+To change the icon, change that SVG, draw it again at each of the four sizes and put the pictures into one `.ico` file; nothing in the build draws it.
+Until 2026-12-28 the `.ico` was the triangle that a new Next.js project starts with, and the SVG icon was `public/diversifi-mark-dark.svg`, the ring alone, which no page links now.
 
-Plain version: anything that asks the site for its icon file gets DiversiFi's ring on a dark square, the same as the app's icon, while Chrome's tabs show the ring without the square.
+Plain version: whichever icon a browser takes for its tab, it gets DiversiFi's ring on a dark square, the same as the app's icon, so the ring shows on light and dark tabs.
 
 ## End-to-end tests
 
@@ -143,7 +143,7 @@ Decided in: [2026-12-26-browser-tests-without-a-package.md](../decisions/2026-12
 
 - `e2e/site.test.mjs` reads a normal build as diversifi.tech: `/terms` and every terms link lead to the General Terms in the app, and the home page, the FAQ and `llms.txt` offer no minting.
   It also opens the home page in Chromium in windows 320, 390, 1024 and 1440 pixels wide, and checks that under the reserve bar every percentage has its name's font size and no name, percentage or mark touches another.
-  In the same Chromium it reads `/favicon.ico` and checks the colors of the ring mark (see "Icons").
+  In the same Chromium it draws `/favicon.ico` and every tab icon that the home page and the blog link, and checks that each is the ring mark on its dark square (see "Icons").
 - `e2e/blog.test.mjs` covers the blog (see "End-to-end test" in [blog.md](blog.md)).
 
 ## Cutover runbook
