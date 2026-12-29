@@ -4,8 +4,8 @@ The marketing site for DFiUSD: home page, `/faq`, the whitepaper and audit PDFs,
 
 The site only *reads* public data: the live reserve figures come from the ReserveManagerV1 contract (`0x8978F3A0227453Dd0821bC8A85e4bEF96DAF8327`) through an Ethereum RPC.
 
-The site holds no terms text: `/terms` and every terms link lead to the General Terms in the app.
-Decided in: [docs/decisions/2026-12-26-terms-only-in-the-app.md](docs/decisions/2026-12-26-terms-only-in-the-app.md).
+The site holds no terms text: the General Terms are read in the app. `/terms` leads there, and the footer's one terms entry opens `/legal`, a page that lists each kind of terms and links it there.
+Decided in: [docs/decisions/2026-12-26-terms-only-in-the-app.md](docs/decisions/2026-12-26-terms-only-in-the-app.md) and [docs/decisions/2026-12-29-terms-hub-in-the-site.md](docs/decisions/2026-12-29-terms-hub-in-the-site.md).
 
 No page offers to mint DFiUSD: minting is off on Ethereum, and the app only lets holders sell or redeem.
 Decided in: [docs/decisions/2026-12-26-no-offer-to-mint.md](docs/decisions/2026-12-26-no-offer-to-mint.md).

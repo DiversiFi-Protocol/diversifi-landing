@@ -33,20 +33,29 @@ describe('the main site served by the Worker', () => {
     served?.stop();
   });
 
-  // docs/decisions/2026-12-26-terms-only-in-the-app.md: the app holds the only copy of the terms.
-  test('/terms and every terms link lead to the General Terms in the app', async () => {
+  // docs/decisions/2026-12-26-terms-only-in-the-app.md and 2026-12-29-terms-hub-in-the-site.md: the app holds the only
+  // copy of the terms; the footer's one terms entry opens /legal, which sorts them and links each to where its text is.
+  test('/terms and the terms in the app are the only copy, and the footer opens the terms page', async () => {
     const terms = 'https://app.diversifi.tech/terms/GeneralTerms';
     for (const pathname of ['/terms', '/terms/']) {
       const response = await served.request('diversifi.tech', pathname);
       assert.equal(response.status, 302, pathname);
       assert.equal(response.headers.location, terms, pathname);
     }
-    for (const [host, pathname] of [['diversifi.tech', '/'], ['diversifi.tech', '/faq'], ['blog.diversifi.tech', '/']]) {
+    for (const [host, pathname, href] of [
+      ['diversifi.tech', '/', '/legal'],
+      ['diversifi.tech', '/faq', '/legal'],
+      ['blog.diversifi.tech', '/', 'https://diversifi.tech/legal'],
+    ]) {
       const page = await served.request(host, pathname);
-      assert.equal(page.body.match(/<a href="([^"]*)"[^>]*>terms of service<\/a>/)?.[1], terms, host + pathname);
+      assert.equal(page.body.match(/<a href="([^"]*)"[^>]*>terms and legal<\/a>/)?.[1], href, host + pathname);
     }
+    const legal = await read('/legal');
+    assert.equal(legal.match(/<a href="([^"]*)"[^>]*>General Terms and Conditions/)?.[1], terms, '/legal links the General Terms');
     assert.ok((await read('/llms.txt')).includes(`](${terms})`), 'llms.txt links the terms in the app');
-    assert.doesNotMatch(await read('/sitemap.xml'), /\/terms\b/, 'the sitemap lists no address that redirects');
+    const sitemap = await read('/sitemap.xml');
+    assert.match(sitemap, /\/legal</, 'the sitemap lists the terms page');
+    assert.doesNotMatch(sitemap, /\/terms\b/, 'the sitemap lists no address that redirects');
   });
 
   // docs/decisions/2026-12-26-no-offer-to-mint.md: nothing on the site offers to mint DFiUSD.
