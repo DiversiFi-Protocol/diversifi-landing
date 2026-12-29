@@ -1,6 +1,6 @@
 // End-to-end test of the main site: a normal build served by the real Worker (served-site.mjs), its words read at
-// diversifi.tech the way a visitor's browser or an AI assistant reads them, and its layout measured in a real browser
-// (browser.mjs).
+// diversifi.tech the way a visitor's browser or an AI assistant reads them, and its layout and icon read in a real
+// browser (browser.mjs).
 // Run with `npm run test:e2e`. It builds the site once and starts wrangler dev.
 
 import { after, before, describe, test } from 'node:test';
@@ -17,14 +17,21 @@ const wordsOf = html => html
 
 describe('the main site served by the Worker', () => {
   let served;
+  let browser;
   const read = async pathname => {
     const response = await served.request('diversifi.tech', pathname);
     assert.equal(response.status, 200, pathname);
     return response.body;
   };
 
-  before(async () => { served = await serveSite(); });
-  after(() => served?.stop());
+  before(async () => {
+    served = await serveSite();
+    browser = await startBrowser();
+  });
+  after(async () => {
+    await browser?.close();
+    served?.stop();
+  });
 
   // docs/decisions/2026-12-26-terms-only-in-the-app.md: the app holds the only copy of the terms.
   test('/terms and every terms link lead to the General Terms in the app', async () => {
@@ -58,14 +65,36 @@ describe('the main site served by the Worker', () => {
     assert.match(wordsOf(await read('/faq')), /how do I get DFiUSD\? Minting DFiUSD is off/);
   });
 
+  // The owner's ask: /favicon.ico serves DiversiFi's mark, not the triangle a new Next.js project starts with.
+  test('/favicon.ico is the ring mark on its dark square', async () => {
+    const page = await browser.open(`http://127.0.0.1:${served.port}/faq`, { width: 1024, height: 768 });
+    // Chromium draws the largest picture in the file, 256 pixels wide.
+    const colors = await page.evaluate(async () => {
+      const icon = new Image();
+      icon.src = '/favicon.ico';
+      await icon.decode();
+      const canvas = document.createElement('canvas');
+      canvas.width = icon.naturalWidth;
+      canvas.height = icon.naturalHeight;
+      const drawing = canvas.getContext('2d');
+      drawing.drawImage(icon, 0, 0);
+      const colorAt = (x, y) => [...drawing.getImageData(x, y, 1, 1).data];
+      return { size: [canvas.width, canvas.height], dot: colorAt(128, 128), betweenDotAndRing: colorAt(128, 80), ring: colorAt(192, 64), corner: colorAt(0, 0) };
+    });
+    await page.close();
+    assert.deepEqual(colors, {
+      size: [256, 256],
+      dot: [0xBF, 0xEF, 0xFF, 255],
+      betweenDotAndRing: [0x0D, 0x0E, 0x10, 255],
+      ring: [0xE9, 0xE7, 0xE1, 255],
+      corner: [0, 0, 0, 0],
+    });
+  });
+
   // docs/decisions/2026-12-26-reserve-bar-labels-like-the-app.md: every coin's name and percentage can be read, on
   // phones and on computers. The shares are the reserve's own; where Ethereum cannot be read, the page shows the last
   // known ones.
   describe('the names and percentages under the reserve bar', () => {
-    let browser;
-    before(async () => { browser = await startBrowser(); });
-    after(() => browser?.close());
-
     for (const { screen, width, height, phone } of [
       { screen: 'the narrowest phone', width: 320, height: 640, phone: true },
       { screen: 'a phone', width: 390, height: 844, phone: true },
