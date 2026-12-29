@@ -3,6 +3,8 @@
 - **Status:** decided.
 - **Decided by:** the project owner, who asked on 2026-12-26 for the old terms on diversifi.tech to be replaced, and approved the same day that this site links to the app's copy instead of keeping its own.
   The temporary redirect was chosen by the implementing agent.
+- **Changed in part:** on 2026-12-29 the footer's terms link moved to a terms page, `/legal`, that sorts every published legal document by category; see [2026-12-29-terms-hub-in-the-site.md](2026-12-29-terms-hub-in-the-site.md).
+  The rest of this record still holds.
 
 ## Question
 

@@ -1,7 +1,7 @@
 import { Crops, Wordmark } from '@/components/brand';
 import { FEED_URL } from '@/lib/blog/feed';
 import { KINDS, type Kind, type Post, formatDate } from '@/lib/blog/posts';
-import { APP_URL, DOCS_URL, TERMS_URL, WHITEPAPER_URL, X_URL } from '@/lib/coins';
+import { APP_URL, DOCS_URL, WHITEPAPER_URL, X_URL } from '@/lib/coins';
 import { BLOG_URL, SITE_URL } from '@/lib/site';
 import shell from '../page-shell.module.css';
 import s from './blog.module.css';
@@ -50,7 +50,7 @@ export function BlogShell({ rail, heading, children }: { rail: [React.ReactNode,
             <span className="mono dim" style={{ fontSize: 13 }}>© 2026 DiversiFi</span>
             <nav aria-label="legal" className={shell.legal}>
               <a href={`${SITE_URL}/faq`}>faq</a>
-              <a href={TERMS_URL}>terms of service</a>
+              <a href={`${SITE_URL}/legal`}>terms and legal</a>
             </nav>
           </div>
         </div>

@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { Crops, DfiChip, Mark, MiniBar, Ruler, Wordmark } from '@/components/brand';
 import { IssuerExplainer, MarketMorph, ReservePanel, ReserveSection, ContractRow } from '@/components/home';
 import { ReserveProvider } from '@/components/ReserveProvider';
-import { APP_URL, AUDIT_URL, COINGECKO_URL, COINS, CONTACT_MAIL, DEPLOY_TX, DOCS_URL, ETHERSCAN, RM_ADDR, rmUrl, TERMS_URL, TOKEN_ADDR, tokenUrl, UNISWAP_URL, WHITEPAPER_URL, X_URL } from '@/lib/coins';
+import { APP_URL, AUDIT_URL, COINGECKO_URL, COINS, CONTACT_MAIL, DEPLOY_TX, DOCS_URL, ETHERSCAN, RM_ADDR, rmUrl, TOKEN_ADDR, tokenUrl, UNISWAP_URL, WHITEPAPER_URL, X_URL } from '@/lib/coins';
 import { SITE_DESC, SITE_URL } from '@/lib/site';
 import { pageSeed } from '@/lib/reserve-seed';
 import s from './home.module.css';
@@ -224,7 +224,7 @@ export default async function Home() {
                   <span className="mono dim" style={{ fontSize: 13 }}>© 2026 DiversiFi</span>
                   <nav aria-label="legal" className={s.legal}>
                     <Link href="/faq">faq</Link>
-                    <a href={TERMS_URL}>terms of service</a>
+                    <Link href="/legal">terms and legal</Link>
                   </nav>
                 </footer>
               </div>

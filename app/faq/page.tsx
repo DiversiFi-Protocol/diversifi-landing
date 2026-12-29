@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Crops, Wordmark } from '@/components/brand';
-import { APP_URL, COINGECKO_URL, DOCS_URL, TERMS_URL, UNISWAP_URL, WHITEPAPER_URL, X_URL } from '@/lib/coins';
+import { APP_URL, COINGECKO_URL, DOCS_URL, UNISWAP_URL, WHITEPAPER_URL, X_URL } from '@/lib/coins';
 import { FaqJsonLd, FaqList } from '@/components/FaqList';
 import { pageSeed } from '@/lib/reserve-seed';
 import { og } from '@/lib/site';
@@ -59,7 +59,7 @@ export default async function Faq() {
               <span className="mono dim" style={{ fontSize: 13 }}>© 2026 DiversiFi</span>
               <nav aria-label="legal" className={shell.legal}>
                 <Link href="/faq">faq</Link>
-                <a href={TERMS_URL}>terms of service</a>
+                <Link href="/legal">terms and legal</Link>
               </nav>
             </div>
           </div>

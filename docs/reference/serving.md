@@ -23,6 +23,7 @@ The Worker runs first for every request (`run_worker_first`), with the assets' o
 |---|---|
 | `/blog` or `/blog/*` on diversifi.tech or www.diversifi.tech | 301 to the same path on blog.diversifi.tech (see "How the Worker serves the blog host" in [blog.md](blog.md)) |
 | `/terms` or `/terms/` on any host but the blog's | 302 to the General Terms in the app (`TERMS_URL` in `lib/coins.ts`); decided in [2026-12-26-terms-only-in-the-app.md](../decisions/2026-12-26-terms-only-in-the-app.md) |
+| `/legal` | The legal page (`app/legal/`): the documents in `lib/legal.ts` by category, each linked to where its text is kept; decided in [2026-12-29-terms-hub-in-the-site.md](../decisions/2026-12-29-terms-hub-in-the-site.md) |
 | Any other path ending in `/` except `/` | 308 to the same path without the trailing slash, query kept (`/faq/` → `/faq`) |
 | `/robots.txt` | Built per request from the `Host` header by `lib/robots.ts`: preview hosts get `Disallow: /`, and the blog host names the blog's sitemap |
 | `/llms.txt` | Built by `lib/llms.ts` from the cached reading, rebuilt at most hourly; without a reading it carries the static facts and no reserve table |
@@ -141,7 +142,7 @@ Plain version: whichever icon a browser takes for its tab, it gets DiversiFi's r
 Set `CHROMIUM_PATH` to use another one.
 Decided in: [2026-12-26-browser-tests-without-a-package.md](../decisions/2026-12-26-browser-tests-without-a-package.md).
 
-- `e2e/site.test.mjs` reads a normal build as diversifi.tech: `/terms` and every terms link lead to the General Terms in the app, and the home page, the FAQ and `llms.txt` offer no minting.
+- `e2e/site.test.mjs` reads a normal build as diversifi.tech: `/terms` leads to the General Terms in the app, the footer's terms entry opens `/legal`, which links every document in its category, and the home page, the FAQ and `llms.txt` offer no minting.
   It also opens the home page in Chromium in windows 320, 390, 1024 and 1440 pixels wide, and checks that under the reserve bar every percentage has its name's font size and no name, percentage or mark touches another.
   In the same Chromium it draws `/favicon.ico` and every tab icon that the home page and the blog link, and checks that each is the ring mark on its dark square (see "Icons").
 - `e2e/blog.test.mjs` covers the blog (see "End-to-end test" in [blog.md](blog.md)).
@@ -218,7 +219,7 @@ Before that, all of them passed on rehearsal.diversifi.tech on 2026-11-22, excep
 
 | Check | Expected |
 |---|---|
-| `/`, `/faq`, `/docs/whitepaper.pdf`, `/docs/diversifi-audit.pdf` | 200 |
+| `/`, `/faq`, `/legal`, `/docs/whitepaper.pdf`, `/docs/diversifi-audit.pdf` | 200 |
 | `/faq/` | 308 to `/faq` |
 | `/terms` and `/terms/` | 302 to `https://app.diversifi.tech/terms/GeneralTerms` |
 | `/sitemap.xml`, `/robots.txt`, `/llms.txt`, `/og-1200x630.png`, `/favicon.ico` | 200 |
