@@ -1,6 +1,6 @@
 # Serving: the static export and the Worker in front of it
 
-This file owns how the site is built and served: the static export, what the Worker (`worker/`) does with each request, how the live reserve figures get into the pages, the edge cache, the response headers, the build-time settings the Worker needs, how the end-to-end tests run, and the operational steps that moved the production domain onto the Worker: the cutover runbook and its record, the rollback and the go-live checks.
+This file owns how the site is built and served: the static export, what the Worker (`worker/`) does with each request, how the live reserve figures get into the pages, the edge cache, the response headers, the build-time settings the Worker needs, the site's icons, how the end-to-end tests run, and the operational steps that moved the production domain onto the Worker: the cutover runbook and its record, the rollback and the go-live checks.
 Plain version: this explains what happens between someone opening a page and the page arriving, how the fresh reserve numbers get into it, and the exact steps that switched diversifi.tech from the old site to this one, and how to switch back if needed.
 
 Decided in: [2026-11-21-drop-opennext.md](../decisions/2026-11-21-drop-opennext.md) and [2026-11-21-live-figures-in-static-pages.md](../decisions/2026-11-21-live-figures-in-static-pages.md).
@@ -117,6 +117,21 @@ Cache headers, matching what OpenNext sent:
 It passes `--infer-origin-from-routes=false`: with custom domains listed in `wrangler.jsonc`, `wrangler dev` would otherwise rewrite every request's host to `diversifi.tech`, so `localhost` would be treated as the production host.
 `npm run dev` runs `next dev` for editing: the pages read the chain on the server there (`pageSeed`), but nothing from the Worker runs, so there are no security headers, no `robots.txt` and no `llms.txt`.
 
+## Icons
+
+| File | What it is | Who asks for it |
+|---|---|---|
+| `app/favicon.ico` | The ring mark on a dark rounded square, as PNG pictures of 16, 32, 48 and 256 pixels | Direct requests for `/favicon.ico`, and browsers that show no SVG icons; Next.js links it on every page, before the SVG and with a content hash after the `?` |
+| `public/diversifi-mark-dark.svg` | The ring mark alone, off-white on a clear background | Chrome, for its tabs, although the `.ico` is linked first (seen on 2026-12-28); linked by `icons` in `app/layout.tsx` |
+| `public/app-icon-512.png` | The ring mark on a dark square | Apple devices that put the site on their home screen; linked by `icons` in `app/layout.tsx` |
+
+`app/favicon.ico` has the same drawing as the app's icon, `public/favicon.svg` in the `v1-interface` repo: a square in `#0D0E10` with corners rounded by 22% of its width, and the mark of `public/diversifi-mark-dark.svg` at 88% in its middle.
+The dark square keeps the off-white ring readable on a light background.
+To change the icon, draw that SVG again at each of the four sizes and put the pictures into one `.ico` file; nothing in the build draws it.
+Until 2026-12-28 the file was the triangle that a new Next.js project starts with.
+
+Plain version: anything that asks the site for its icon file gets DiversiFi's ring on a dark square, the same as the app's icon, while Chrome's tabs show the ring without the square.
+
 ## End-to-end tests
 
 `npm run test:e2e` runs the test files in `e2e/` one at a time, because each builds the site into the same `out/`.
@@ -128,6 +143,7 @@ Decided in: [2026-12-26-browser-tests-without-a-package.md](../decisions/2026-12
 
 - `e2e/site.test.mjs` reads a normal build as diversifi.tech: `/terms` and every terms link lead to the General Terms in the app, and the home page, the FAQ and `llms.txt` offer no minting.
   It also opens the home page in Chromium in windows 320, 390, 1024 and 1440 pixels wide, and checks that under the reserve bar every percentage has its name's font size and no name, percentage or mark touches another.
+  In the same Chromium it reads `/favicon.ico` and checks the colors of the ring mark (see "Icons").
 - `e2e/blog.test.mjs` covers the blog (see "End-to-end test" in [blog.md](blog.md)).
 
 ## Cutover runbook
