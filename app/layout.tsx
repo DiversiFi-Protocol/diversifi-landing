@@ -16,7 +16,7 @@ export const metadata: Metadata = {
   description: SITE_DESC,
   applicationName: SITE_NAME,
   alternates: { canonical: '/' },
-  icons: { icon: '/diversifi-mark-dark.svg', apple: '/app-icon-512.png' },
+  icons: { icon: { url: '/favicon.svg', type: 'image/svg+xml' }, apple: '/app-icon-512.png' },
   openGraph: og('/', TITLE),
   twitter: { card: 'summary_large_image', site: '@0xDiversiFi', title: TITLE, description: SITE_DESC, images: ['/og-1200x630.png'] },
 };

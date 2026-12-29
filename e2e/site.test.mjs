@@ -1,5 +1,5 @@
 // End-to-end test of the main site: a normal build served by the real Worker (served-site.mjs), its words read at
-// diversifi.tech the way a visitor's browser or an AI assistant reads them, and its layout and icon read in a real
+// diversifi.tech the way a visitor's browser or an AI assistant reads them, and its layout and icons read in a real
 // browser (browser.mjs).
 // Run with `npm run test:e2e`. It builds the site once and starts wrangler dev.
 
@@ -65,30 +65,38 @@ describe('the main site served by the Worker', () => {
     assert.match(wordsOf(await read('/faq')), /how do I get DFiUSD\? Minting DFiUSD is off/);
   });
 
-  // The owner's ask: /favicon.ico serves DiversiFi's mark, not the triangle a new Next.js project starts with.
-  test('/favicon.ico is the ring mark on its dark square', async () => {
-    const page = await browser.open(`http://127.0.0.1:${served.port}/faq`, { width: 1024, height: 768 });
-    // Chromium draws the largest picture in the file, 256 pixels wide.
-    const colors = await page.evaluate(async () => {
-      const icon = new Image();
-      icon.src = '/favicon.ico';
-      await icon.decode();
-      const canvas = document.createElement('canvas');
-      canvas.width = icon.naturalWidth;
-      canvas.height = icon.naturalHeight;
-      const drawing = canvas.getContext('2d');
-      drawing.drawImage(icon, 0, 0);
-      const colorAt = (x, y) => [...drawing.getImageData(x, y, 1, 1).data];
-      return { size: [canvas.width, canvas.height], dot: colorAt(128, 128), betweenDotAndRing: colorAt(128, 80), ring: colorAt(192, 64), corner: colorAt(0, 0) };
-    });
-    await page.close();
-    assert.deepEqual(colors, {
-      size: [256, 256],
-      dot: [0xBF, 0xEF, 0xFF, 255],
-      betweenDotAndRing: [0x0D, 0x0E, 0x10, 255],
-      ring: [0xE9, 0xE7, 0xE1, 255],
-      corner: [0, 0, 0, 0],
-    });
+  // The owner's asks: /favicon.ico serves DiversiFi's mark, not the triangle a new Next.js project starts with, and the
+  // tabs of the site and the blog show the mark clearly in a light browser window, where the off-white ring needs its
+  // dark square. Browsers differ in which of the linked icons they take, so all of them are read.
+  test('every icon for a browser tab is the ring mark on its dark square, on the site and the blog', async () => {
+    for (const pathname of ['/', '/blog']) {
+      const page = await browser.open(`http://127.0.0.1:${served.port}${pathname}`, { width: 1024, height: 768 });
+      await page.until(() => document.readyState === 'complete');
+      const icons = await page.evaluate(async () => {
+        const linked = [...document.querySelectorAll('link[rel="icon"]')].map(link => link.getAttribute('href'));
+        return Promise.all(['/favicon.ico', ...linked].map(async address => {
+          const icon = new Image();
+          icon.src = address;
+          await icon.decode();
+          const canvas = document.createElement('canvas');
+          canvas.width = canvas.height = 256;
+          const drawing = canvas.getContext('2d');
+          drawing.drawImage(icon, 0, 0, 256, 256);
+          const colorAt = (x, y) => [...drawing.getImageData(x, y, 1, 1).data];
+          return { address, width: icon.naturalWidth, dot: colorAt(128, 128), betweenDotAndRing: colorAt(128, 80), ring: colorAt(192, 64), corner: colorAt(0, 0) };
+        }));
+      });
+      await page.close();
+      for (const { address, width, ...colors } of icons) {
+        assert.ok(width >= 256, `${address} on ${pathname} is ${width} pixels wide, too small to stay sharp`);
+        assert.deepEqual(colors, {
+          dot: [0xBF, 0xEF, 0xFF, 255],
+          betweenDotAndRing: [0x0D, 0x0E, 0x10, 255],
+          ring: [0xE9, 0xE7, 0xE1, 255],
+          corner: [0, 0, 0, 0],
+        }, `${address} on ${pathname}`);
+      }
+    }
   });
 
   // docs/decisions/2026-12-26-reserve-bar-labels-like-the-app.md: every coin's name and percentage can be read, on

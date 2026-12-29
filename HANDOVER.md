@@ -33,7 +33,7 @@ Decided in: [docs/decisions/2026-12-26-no-offer-to-mint.md](docs/decisions/2026-
 | Production build | `npm run build` |
 | Deploy | `npm run deploy` (builds, then `wrangler deploy`) |
 | Type check | `npm run typecheck` |
-| End-to-end tests | `npm run test:e2e` (builds the site, reads the blog, the terms links and the minting texts through the Worker, and in an installed Chromium measures the labels under the reserve bar and reads the icon) |
+| End-to-end tests | `npm run test:e2e` (builds the site, reads the blog, the terms links and the minting texts through the Worker, and in an installed Chromium measures the labels under the reserve bar and reads the icons) |
 
 **Cloudflare Workers Builds** is connected to this repo (since 2026-11-22), on the Bravo Labs Admin Cloudflare account (`8a77f361840c0e6dda6cae6a3002514c`).
 The `diversifi` worker has two triggers, which mirror what the old Cloudflare Pages project did: a production deploy for `main`, and a preview deploy with its own URL for every other branch.
