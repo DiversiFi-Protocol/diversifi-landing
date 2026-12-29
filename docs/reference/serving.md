@@ -121,16 +121,16 @@ It passes `--infer-origin-from-routes=false`: with custom domains listed in `wra
 
 | File | What it is | Who asks for it |
 |---|---|---|
-| `app/favicon.ico` | The ring mark on a dark rounded square, as PNG pictures of 16, 32, 48 and 256 pixels | Direct requests for `/favicon.ico`, and browsers that show no SVG icons; Next.js links it first on every page, with a content hash after the `?` |
-| `public/diversifi-mark-dark.svg` | The ring mark alone, off-white on a clear background | Browsers that take an SVG icon (`icons` in `app/layout.tsx`) |
-| `public/app-icon-512.png` | The ring mark on a dark square | Phones that put the site on their home screen (`icons` in `app/layout.tsx`) |
+| `app/favicon.ico` | The ring mark on a dark rounded square, as PNG pictures of 16, 32, 48 and 256 pixels | Direct requests for `/favicon.ico`, and browsers that show no SVG icons; Next.js links it on every page, before the SVG and with a content hash after the `?` |
+| `public/diversifi-mark-dark.svg` | The ring mark alone, off-white on a clear background | Chrome, for its tabs, although the `.ico` is linked first (seen on 2026-12-28); linked by `icons` in `app/layout.tsx` |
+| `public/app-icon-512.png` | The ring mark on a dark square | Apple devices that put the site on their home screen; linked by `icons` in `app/layout.tsx` |
 
 `app/favicon.ico` has the same drawing as the app's icon, `public/favicon.svg` in the `v1-interface` repo: a square in `#0D0E10` with corners rounded by 22% of its width, and the mark of `public/diversifi-mark-dark.svg` at 88% in its middle.
-The dark square keeps the off-white ring readable on a light tab strip.
+The dark square keeps the off-white ring readable on a light background.
 To change the icon, draw that SVG again at each of the four sizes and put the pictures into one `.ico` file; nothing in the build draws it.
 Until 2026-12-28 the file was the triangle that a new Next.js project starts with.
 
-Plain version: the small picture in the browser tab is DiversiFi's ring on a dark square, the same as the app's.
+Plain version: anything that asks the site for its icon file gets DiversiFi's ring on a dark square, the same as the app's icon, while Chrome's tabs show the ring without the square.
 
 ## End-to-end tests
 
