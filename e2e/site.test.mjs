@@ -33,9 +33,10 @@ describe('the main site served by the Worker', () => {
     served?.stop();
   });
 
-  // docs/decisions/2026-12-26-terms-only-in-the-app.md and 2026-12-29-terms-hub-in-the-site.md: the app holds the only
-  // copy of the terms; the footer's one terms entry opens /legal, which sorts them and links each to where its text is.
-  test('/terms and the terms in the app are the only copy, and the footer opens the terms page', async () => {
+  // docs/decisions/2026-12-26-terms-only-in-the-app.md: the app holds the only copy of the terms.
+  // docs/decisions/2026-12-29-terms-hub-in-the-site.md: the owner asked for one footer entry that leads to every terms,
+  // licensing and agreement document, sorted into categories.
+  test('/terms leads to the app, and the one footer entry opens a page that sorts every legal document by category', async () => {
     const terms = 'https://app.diversifi.tech/terms/GeneralTerms';
     for (const pathname of ['/terms', '/terms/']) {
       const response = await served.request('diversifi.tech', pathname);
@@ -51,7 +52,16 @@ describe('the main site served by the Worker', () => {
       assert.equal(page.body.match(/<a href="([^"]*)"[^>]*>terms and legal<\/a>/)?.[1], href, host + pathname);
     }
     const legal = await read('/legal');
-    assert.equal(legal.match(/<a href="([^"]*)"[^>]*>General Terms and Conditions/)?.[1], terms, '/legal links the General Terms');
+    const categories = [...legal.matchAll(/<section[^>]*>(.*?)<\/section>/gs)].map(([, section]) => [
+      section.match(/<h2[^>]*>([^<]*)</)?.[1],
+      ...[...section.matchAll(/<a href="([^"]*)"/g)].map(([, href]) => href),
+    ]);
+    assert.deepEqual(categories, [
+      ['terms', terms, 'https://app.diversifi.tech/terms/USDPrimeTerms', 'https://app.diversifi.tech/terms/DFiUSDTerms'],
+      ['agreements', 'https://app.diversifi.tech/terms/DFiUSDMintUserTerms'],
+      ['privacy', 'https://app.diversifi.tech/terms/PrivacyNotice'],
+      ['licensing', 'https://github.com/DiversiFi-Protocol/v1-contracts/blob/main/LICENSE'],
+    ]);
     assert.ok((await read('/llms.txt')).includes(`](${terms})`), 'llms.txt links the terms in the app');
     const sitemap = await read('/sitemap.xml');
     assert.match(sitemap, /\/legal</, 'the sitemap lists the terms page');

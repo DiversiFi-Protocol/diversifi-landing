@@ -1,6 +1,8 @@
-/* Nav, header and footer come from page-shell.module.css; this is the list of terms by kind. */
-.body { display: flex; flex-direction: column; max-width: 880px; padding-top: 32px; padding-bottom: 120px; }
-.category { display: flex; flex-direction: column; gap: 12px; padding: 32px 0; border-bottom: 1px solid var(--line); }
-.link { display: inline-flex; align-items: center; min-height: 44px; font-size: clamp(20px, 2vw, 26px); letter-spacing: -0.02em; color: var(--signal); text-decoration: none; text-underline-offset: 3px; }
-.link:hover { text-decoration: underline; }
-.note { margin: 0; font-size: 16px; line-height: 1.65; color: var(--dim); }
+/* Nav, header and footer come from page-shell.module.css; this is the list of documents by category. */
+.body { padding-top: 32px; padding-bottom: 120px; }
+.category { display: grid; grid-template-columns: minmax(0, 280px) minmax(0, 1fr); gap: 12px 24px; align-items: baseline; padding: 24px 0; border-bottom: 1px solid var(--line); }
+.name { font-weight: 400; font-size: clamp(20px, 2vw, 26px); line-height: 1.25; letter-spacing: -0.02em; }
+.documents { list-style: none; margin: 0; padding: 0; }
+.documents a { display: inline-flex; align-items: center; min-height: 44px; font-size: 17px; color: var(--signal); text-decoration: none; }
+.documents a:hover { text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 560px) { .category { grid-template-columns: minmax(0, 1fr); gap: 4px; } }

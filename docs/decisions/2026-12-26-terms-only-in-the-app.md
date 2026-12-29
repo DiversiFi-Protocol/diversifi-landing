@@ -3,7 +3,7 @@
 - **Status:** decided.
 - **Decided by:** the project owner, who asked on 2026-12-26 for the old terms on diversifi.tech to be replaced, and approved the same day that this site links to the app's copy instead of keeping its own.
   The temporary redirect was chosen by the implementing agent.
-- **Changed in part:** on 2026-12-29 the footer's terms link moved to a terms page, `/legal`, that links to the app's copy; see [2026-12-29-terms-hub-in-the-site.md](2026-12-29-terms-hub-in-the-site.md).
+- **Changed in part:** on 2026-12-29 the footer's terms link moved to a terms page, `/legal`, that sorts every published legal document by category; see [2026-12-29-terms-hub-in-the-site.md](2026-12-29-terms-hub-in-the-site.md).
   The rest of this record still holds.
 
 ## Question
@@ -21,7 +21,7 @@ diversifi.tech blocks no country.
 ## Decision
 
 - This site holds no terms text.
-- The footer's terms entry on the home page, the FAQ and the blog opens `/legal`, which links to the app's General Terms (`TERMS_URL` in `lib/coins.ts`); the link in `llms.txt` goes there directly.
+- The "terms of service" links on the home page, the FAQ and the blog, and the link in `llms.txt`, go to the app's General Terms (`TERMS_URL` in `lib/coins.ts`).
 - The Worker answers `/terms` and `/terms/` with a 302 to the same address, so old links keep working.
 - `/terms` is no longer in the sitemap.
 
@@ -37,8 +37,7 @@ The redirect is temporary (302) because a browser keeps a permanent one, and wou
   Visitors from the countries the app blocks could read it.
   Ruled out because two copies can differ, and then nobody can say which text applies.
 - **A short page here that only links to the app.**
-  Ruled out on 2026-12-26: one more click for everyone, and nothing a blocked visitor can use.
-  Adopted on 2026-12-29 as `/legal`, for the owner's request to gather every kind of terms under one footer entry; see [2026-12-29-terms-hub-in-the-site.md](2026-12-29-terms-hub-in-the-site.md).
+  Ruled out: one more click for everyone, and nothing a blocked visitor can use.
 
 ## Consequences
 

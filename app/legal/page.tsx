@@ -1,18 +1,19 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Crops, Wordmark } from '@/components/brand';
-import { APP_URL, COINGECKO_URL, DOCS_URL, TERMS_URL, UNISWAP_URL, WHITEPAPER_URL, X_URL } from '@/lib/coins';
+import { APP_URL, COINGECKO_URL, DOCS_URL, UNISWAP_URL, WHITEPAPER_URL, X_URL } from '@/lib/coins';
+import { LEGAL_CATEGORIES } from '@/lib/legal';
 import { og } from '@/lib/site';
 import shell from '../page-shell.module.css';
 import s from './legal.module.css';
 
-const DESC = 'The terms and agreements for DFiUSD (Diversified USD), sorted by kind. Each one opens where its text is kept.';
+const DESC = 'The terms, agreements, privacy notice and licenses of DiversiFi, sorted by category.';
 
 export const metadata: Metadata = {
-  title: 'Terms and agreements for DFiUSD',
+  title: 'Terms and legal',
   description: DESC,
   alternates: { canonical: '/legal' },
-  openGraph: og('/legal', 'Terms and agreements · DiversiFi', DESC),
+  openGraph: og('/legal', 'Terms and legal · DiversiFi', DESC),
 };
 
 export default function Legal() {
@@ -29,17 +30,22 @@ export default function Legal() {
         <header className={`gridbg ${shell.head}`}>
           <Crops />
           <div className={`wrap ${shell.headIn}`}>
-            <div className="rail"><span>TERMS</span><span>TERMS OF SERVICE · LICENSING · AGREEMENTS</span></div>
-            <h1 className="h1">terms and agreements.</h1>
+            <div className="rail"><span>LEGAL</span><span>TERMS · AGREEMENTS · PRIVACY · LICENSING</span></div>
+            <h1 className="h1">terms and legal.</h1>
           </div>
         </header>
 
         <div className={`wrap ${s.body}`}>
-          <section className={s.category} aria-labelledby="terms-of-service">
-            <h2 id="terms-of-service" className="label">TERMS OF SERVICE</h2>
-            <a href={TERMS_URL} className={s.link}>General Terms and Conditions ↗</a>
-            <p className={s.note}>The app keeps the only copy of these terms.</p>
-          </section>
+          {LEGAL_CATEGORIES.map(({ name, documents }) => (
+            <section key={name} className={s.category} aria-labelledby={name}>
+              <h2 id={name} className={s.name}>{name}</h2>
+              <ul className={s.documents}>
+                {documents.map(({ title, href }) => (
+                  <li key={href}><a href={href} target="_blank" rel="noopener">{title} ↗</a></li>
+                ))}
+              </ul>
+            </section>
+          ))}
         </div>
 
         <footer className={shell.foot}>

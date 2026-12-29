@@ -1,48 +1,44 @@
-# One terms entry in the footer, opening a terms page
+# One footer entry opens a page of every legal document
 
 - **Status:** decided.
-- **Decided by:** the project owner, who asked on 2026-12-29 for all the terms, licensing and agreements to sit under one entry in the footer, which opens a page that sorts them into their categories.
+- **Decided by:** the project owner, who asked on 2026-12-29 for all the terms, licensing and agreements to sit under one entry in the footer that leads to their categories.
+  The address, the category names and the order were chosen by the implementing agent.
 
 ## Question
 
-The footer listed "terms of service" as its own link.
-Where should the terms and agreements be found, and how many clicks does a visitor need?
+The footer linked only the General Terms.
+How does a visitor find the other terms, the agreements and the licenses?
 
 ## Context
 
-The app keeps the only copy of the General Terms (see [2026-12-26-terms-only-in-the-app.md](2026-12-26-terms-only-in-the-app.md)).
-The site holds no other terms, licence or agreement text, so the page has one category today.
+The app publishes five documents: the General Terms, the USD Prime Terms, the DFiUSD Terms, the Mint User Agreement and the Privacy Notice.
+The public `v1-contracts` repository holds the license of the V1 contracts, the Business Source License 1.1.
 
 ## Decision
 
-- The footer has one terms entry, "terms and legal", on the home page, the FAQ and the blog.
-- It opens `/legal` on diversifi.tech, a page that lists the terms by category and links each one to where its text is kept.
-  Today that is the General Terms in the app (`TERMS_URL` in `lib/coins.ts`).
-- `/legal` is in the sitemap.
-- `/terms` and `/terms/` still send visitors straight to the app, as decided on 2026-12-26.
-
-## Reasoning
-
-The owner asked for one place in the footer that gathers every terms, licensing and agreement link, so a visitor sees one entry and then chooses the kind they want.
-A category page is the place where later terms (licensing, agreements) can be added as sections without changing the footer again.
+- The footer has one entry, "terms and legal", on the home page, the FAQ and the blog.
+- It opens `/legal`, which sorts the documents into terms, agreements, privacy and licensing, and links each one to where its text is kept.
+- `lib/legal.ts` holds the list, and `/legal` is in the sitemap.
+- Only documents that are already public are listed.
+- `/terms` and `/terms/` still lead to the General Terms in the app, as decided in [2026-12-26-terms-only-in-the-app.md](2026-12-26-terms-only-in-the-app.md).
 
 ## Alternatives considered
 
-- **Keep the footer link straight to the app's General Terms.**
-  Ruled out by the owner's request: it does not gather the terms into one entry for later categories.
-- **Make `/terms` the category page.**
-  Ruled out for now: it would turn a link that has been a redirect to the app since 2026-12-26 into a page on this site, and would change every old link's destination.
-  `/legal` keeps the redirect as it is.
+- **Link the footer to the app's own `/terms` list.**
+  Ruled out: it has no categories and no licenses, and visitors from the countries the app blocks cannot open it.
+- **Make `/terms` on this site the category page.**
+  Ruled out: old links to `/terms` mean the General Terms, and would stop leading to them.
+- **Link the DFiUSD Terms and the Mint User Agreement on the documentation site.**
+  Ruled out: they are second copies, and the app holds the text that applies.
 
 ## Consequences
 
-- A change to the terms in the app still needs no change here.
-- The page is one extra click for a visitor who wants the General Terms, which the 2026-12-26 record already named as a cost.
-- A visitor from a country the app blocks still cannot read the terms from this site, as before.
-- Each new kind of terms (for example licensing or agreements) is one new section on `/legal`, linking to where its text lives, and needs its own decision if the text moves onto this site.
+- The General Terms are one click further away than before.
+- A document that is published, moved or withdrawn needs a change to `lib/legal.ts`.
+- A visitor from a country the app blocks can see which documents exist and read the license, but still cannot open the documents in the app.
 
 ## Plain version
 
-The footer has one link for terms.
-It opens a page that lists each kind of terms.
+The footer has one link for everything legal.
+It opens a page that lists the documents by kind.
 Each one opens where its words are kept.
